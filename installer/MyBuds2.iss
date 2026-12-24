@@ -1,5 +1,5 @@
 #define MyAppName "MyBuds2"
-#define MyAppVersion "1.0.65"
+#define MyAppVersion "1.0.66"
 #define MyAppPublisher "MyBuds2"
 #define MyAppURL "https://mybuds2.netlify.app"
 #define MyAppExeName "MyBuds2.exe"
@@ -49,6 +49,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait skipifnotsilent
 
 [Code]
 function IsWebView2Installed(): Boolean;

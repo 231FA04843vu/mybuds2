@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Drawing;
 using System.Net;
+using System.Net.Http;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
@@ -724,6 +725,97 @@ sealed class MyBudsMainForm : Form
         }
     }
 
+    private const string UpdateManifestUrl = "https://mybuds2.netlify.app/downloads/version.json";
+    private const string AllowedDownloadPrefix = "https://mybuds2.netlify.app/";
+    private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(6) };
+    private string? _pendingInstallerUrl;
+    private string? _pendingVersion;
+
+    private static Version GetCurrentVersion()
+    {
+        var v = typeof(Program).Assembly.GetName().Version;
+        return v == null ? new Version(1, 0, 0) : new Version(v.Major, v.Minor, Math.Max(0, v.Build));
+    }
+
+    private async Task<object> CheckForUpdateAsync()
+    {
+        var current = GetCurrentVersion();
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{UpdateManifestUrl}?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
+            req.Headers.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
+            using var resp = await _http.SendAsync(req);
+            if (!resp.IsSuccessStatusCode)
+                return new { available = false, offline = true, currentVersion = current.ToString(3) };
+
+            var json = await resp.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            var latestStr = root.TryGetProperty("version", out var vEl) ? (vEl.GetString() ?? "") : "";
+            var installerUrl = root.TryGetProperty("installerUrl", out var uEl) ? (uEl.GetString() ?? "") : "";
+            var notes = root.TryGetProperty("notes", out var nEl) ? (nEl.GetString() ?? "") : "";
+
+            if (!Version.TryParse(latestStr.TrimStart('v', 'V'), out var latest))
+                return new { available = false, offline = false, currentVersion = current.ToString(3) };
+
+            var normalizedLatest = new Version(latest.Major, latest.Minor, Math.Max(0, latest.Build));
+            bool available = normalizedLatest > current && installerUrl.StartsWith(AllowedDownloadPrefix, StringComparison.OrdinalIgnoreCase);
+            if (available)
+            {
+                _pendingInstallerUrl = installerUrl;
+                _pendingVersion = normalizedLatest.ToString(3);
+            }
+            return new
+            {
+                available,
+                offline = false,
+                currentVersion = current.ToString(3),
+                latestVersion = normalizedLatest.ToString(3),
+                notes
+            };
+        }
+        catch
+        {
+            // Quiet offline fallback — app always works offline with Bluetooth only
+            return new { available = false, offline = true, currentVersion = current.ToString(3) };
+        }
+    }
+
+    private async Task<(bool ok, string error)> DownloadAndInstallUpdateAsync()
+    {
+        var url = _pendingInstallerUrl;
+        if (string.IsNullOrWhiteSpace(url) || !url.StartsWith(AllowedDownloadPrefix, StringComparison.OrdinalIgnoreCase))
+            return (false, "No verified update available.");
+
+        try
+        {
+            using var dlClient = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
+            var bytes = await dlClient.GetByteArrayAsync(url);
+            if (bytes.Length < 100_000 || bytes[0] != (byte)'M' || bytes[1] != (byte)'Z')
+                return (false, "Downloaded installer failed verification.");
+
+            string setupPath = Path.Combine(Path.GetTempPath(), $"MyBuds2-Setup-{_pendingVersion ?? "latest"}.exe");
+            await File.WriteAllBytesAsync(setupPath, bytes);
+
+            Process.Start(new ProcessStartInfo(setupPath, "/SILENT /CLOSEAPPLICATIONS")
+            {
+                UseShellExecute = true
+            });
+
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(350);
+                if (!IsDisposed && IsHandleCreated)
+                    BeginInvoke((Action)Close);
+            });
+            return (true, "");
+        }
+        catch (Exception ex)
+        {
+            return (false, ex.Message);
+        }
+    }
+
     private async Task HandleClient(TcpClient client, string webRoot, string[] lanUrls)
     {
         using (client)
@@ -773,6 +865,17 @@ sealed class MyBudsMainForm : Form
                         if (kv.Length == 2 && kv[0] == "since") long.TryParse(kv[1], out since);
                     }
                     await WriteJson(stream, _rfcomm.GetStatus(since, lanUrls));
+                    return;
+                }
+                if (path == "/api/update/check" && method == "GET")
+                {
+                    await WriteJson(stream, await CheckForUpdateAsync());
+                    return;
+                }
+                if (path == "/api/update/install" && method == "POST")
+                {
+                    var (ok, err) = await DownloadAndInstallUpdateAsync();
+                    await WriteJson(stream, new { ok, error = err }, ok ? 200 : 400);
                     return;
                 }
                 if (path == "/api/devices" && method == "GET")

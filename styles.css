@@ -2599,10 +2599,21 @@ code {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 6px;
+    padding: 5px 8px;
     font-size: 12px;
     color: var(--text-muted);
     letter-spacing: 0.01em;
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background-color 140ms ease;
+  }
+
+  .sb-build-meta:hover {
+    background: rgba(15, 23, 42, 0.05);
   }
 
   .sb-build-label {
@@ -2908,6 +2919,88 @@ code {
 }
 
 /* Minimal dark glass pill when Game Mode turns OFF */
+/* In-app auto-updater banner */
+.update-banner {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 100;
+  width: min(340px, calc(100vw - 32px));
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 20px;
+  padding: 16px 18px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: eqSheetUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.update-banner-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.update-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--blue);
+  background: var(--blue-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.update-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.update-notes {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--text-sub);
+}
+
+.update-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.update-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 140ms ease, transform 120ms ease;
+}
+
+.update-btn.primary {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.update-btn.secondary {
+  background: #f1f5f9;
+  color: var(--text);
+}
+
+.update-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .gt-off-pill {
   position: fixed;
   left: 50%;

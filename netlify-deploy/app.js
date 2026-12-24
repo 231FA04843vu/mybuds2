@@ -2075,6 +2075,7 @@ pollBridgeStatus().then((hasBridge) => {
   if (hasBridge) {
     els.envBanner.classList.add('hidden');
     bridgePollTimer = setInterval(pollBridgeStatus, 1400);
+    setTimeout(() => checkForAppUpdate(false), 2500);
     return;
   }
   appendLog({ dir: 'info', message: 'No local RFCOMM bridge detected — using Web Bluetooth / Demo.' });
@@ -2088,3 +2089,67 @@ pollBridgeStatus().then((hasBridge) => {
     }
   });
 });
+
+// ================= IN-APP AUTO-UPDATER (DESKTOP APP) =================
+const updateBanner = document.getElementById('updateBanner');
+const updateTitle = document.getElementById('updateTitle');
+const updateNotes = document.getElementById('updateNotes');
+const updateNowBtn = document.getElementById('updateNowBtn');
+const updateLaterBtn = document.getElementById('updateLaterBtn');
+const sbCheckUpdateBtn = document.getElementById('sbCheckUpdateBtn');
+const sbBuildVersion = document.getElementById('sbBuildVersion');
+
+async function checkForAppUpdate(manual = false) {
+  if (!state.bridge.available) return;
+  try {
+    const res = await fetch('/api/update/check', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.currentVersion && sbBuildVersion) {
+      sbBuildVersion.textContent = `v${data.currentVersion}`;
+    }
+    if (data.available && updateBanner && updateTitle && updateNotes) {
+      updateTitle.textContent = `Update available · v${data.latestVersion}`;
+      updateNotes.textContent = data.notes || 'A newer version of MyBuds2 is ready to install.';
+      updateBanner.classList.remove('hidden');
+      if (updateNowBtn) {
+        updateNowBtn.disabled = false;
+        updateNowBtn.textContent = 'Update now';
+      }
+    } else if (manual) {
+      showToast(data.offline ? 'Offline — working with Bluetooth only' : `Up to date (v${data.currentVersion || '1.0.66'})`);
+    }
+  } catch {
+    if (manual) showToast('Offline — working with Bluetooth only');
+  }
+}
+
+updateLaterBtn?.addEventListener('click', () => {
+  updateBanner?.classList.add('hidden');
+});
+
+updateNowBtn?.addEventListener('click', async () => {
+  if (!updateNowBtn) return;
+  updateNowBtn.disabled = true;
+  if (updateLaterBtn) updateLaterBtn.disabled = true;
+  updateNowBtn.textContent = 'Downloading...';
+  try {
+    const res = await fetch('/api/update/install', { method: 'POST' });
+    const data = await res.json();
+    if (data?.ok) {
+      updateNowBtn.textContent = 'Installing & restarting...';
+    } else {
+      showToast(data?.error || 'Update failed');
+      updateNowBtn.disabled = false;
+      if (updateLaterBtn) updateLaterBtn.disabled = false;
+      updateNowBtn.textContent = 'Update now';
+    }
+  } catch {
+    showToast('Could not download update');
+    updateNowBtn.disabled = false;
+    if (updateLaterBtn) updateLaterBtn.disabled = false;
+    updateNowBtn.textContent = 'Update now';
+  }
+});
+
+sbCheckUpdateBtn?.addEventListener('click', () => checkForAppUpdate(true));

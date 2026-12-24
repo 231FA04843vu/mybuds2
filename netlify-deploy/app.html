@@ -9,8 +9,8 @@
     <meta name="apple-mobile-web-app-title" content="MyBuds2" />
     <title>MyBuds2</title>
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" type="image/png" href="./assets/mybuds2-logo.png?v=65" />
-    <link rel="apple-touch-icon" href="./assets/mybuds2-logo.png?v=65" />
+    <link rel="icon" type="image/png" href="./assets/mybuds2-logo.png?v=66" />
+    <link rel="apple-touch-icon" href="./assets/mybuds2-logo.png?v=66" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body class="theme-onboarding">
@@ -18,7 +18,7 @@
       <!-- Persistent Windows PC Left Sidebar (hidden on narrow mobile screens) -->
       <aside id="pcSidebar" class="pc-sidebar" aria-label="Windows Desktop Navigation">
         <div class="sb-brand">
-          <img class="sb-logo-img" src="./assets/mybuds2-logo.png?v=65" alt="MyBuds2 logo" width="44" height="44" />
+          <img class="sb-logo-img" src="./assets/mybuds2-logo.png?v=66" alt="MyBuds2 logo" width="44" height="44" />
           <div class="sb-brand-text">
             <div class="sb-title"><span class="sb-brand-my">My</span><span class="sb-brand-buds">Buds</span><span class="sb-brand-num">2</span></div>
             <div class="sb-sub">AUDIO COMPANION</div>
@@ -50,10 +50,10 @@
         </nav>
 
         <div class="sb-footer">
-          <div class="sb-build-meta" aria-label="Build version">
+          <button id="sbCheckUpdateBtn" class="sb-build-meta sb-update-trigger" type="button" title="Check for updates">
             <span class="sb-build-label">Build</span>
-            <span id="sbBuildVersion" class="sb-build-version">v1.0.65</span>
-          </div>
+            <span id="sbBuildVersion" class="sb-build-version">v1.0.66</span>
+          </button>
         </div>
       </aside>
 
@@ -774,6 +774,19 @@
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- In-app Update Prompt (shown automatically when a newer MyBuds2 version is released) -->
+    <div id="updateBanner" class="update-banner hidden" role="dialog" aria-live="polite" aria-labelledby="updateTitle">
+      <div class="update-banner-head">
+        <span class="update-badge">Update</span>
+        <strong id="updateTitle" class="update-title">New version available</strong>
+      </div>
+      <p id="updateNotes" class="update-notes"></p>
+      <div class="update-actions">
+        <button id="updateLaterBtn" class="update-btn secondary" type="button">Later</button>
+        <button id="updateNowBtn" class="update-btn primary" type="button">Update now</button>
+      </div>
+    </div>
 
     <!-- Authentic luxury Realme GT Mode plasma ring animation -->
     <div id="gameModeOverlay" class="gt-overlay hidden" aria-hidden="true">
