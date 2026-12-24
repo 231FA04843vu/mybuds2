@@ -519,15 +519,15 @@ function renderUI() {
     const buds = br.devices.find((d) => isOnePlusBudsName(d.name));
     const winConnected = !!buds?.connected && !br.manualDisconnected;
     els.deviceNameHeading.textContent = 'OnePlus Nord Buds 2';
-    if (els.connPillText) els.connPillText.textContent = winConnected ? 'Connected' : br.btRadioOn === false ? 'Bluetooth Off' : 'Disconnected';
-    els.scanTitle.textContent = winConnected ? 'Connected' : br.scanning ? 'Scanning...' : 'Connect Bluetooth';
-    els.scanSubLabel.textContent = winConnected ? 'Connected' : 'Your OnePlus Buds';
+    if (els.connPillText) els.connPillText.textContent = winConnected ? 'Connecting…' : br.btRadioOn === false ? 'Bluetooth Off' : 'Disconnected';
+    els.scanTitle.textContent = winConnected ? 'Connecting…' : br.scanning ? 'Scanning…' : 'Connect Bluetooth';
+    els.scanSubLabel.textContent = winConnected ? 'Waiting for buds' : 'Your OnePlus Buds';
     els.scanDeviceHint.textContent = buds
-      ? (winConnected ? '● Connected' : `Paired · ${buds.mac}`)
+      ? (winConnected ? 'Connecting…' : `Paired · ${buds.mac}`)
       : br.btRadioOn === false
         ? 'Bluetooth is off — tap Scan or Connect'
         : 'Ready to scan & connect';
-    els.scanDeviceHint.classList.toggle('is-connected', winConnected);
+    els.scanDeviceHint.classList.remove('is-connected');
     els.connectBtn.textContent = 'Connect';
     els.connectBtn.classList.remove('is-connected');
   } else {
@@ -578,8 +578,8 @@ function renderUI() {
     } else if (br.available) {
       const buds = br.devices.find((d) => isOnePlusBudsName(d.name));
       if (buds?.connected && !br.manualDisconnected) {
-        cls = 'online';
-        label = 'Connected';
+        cls = 'demo';
+        label = 'Connecting…';
       }
     }
     els.sbConnStatus.className = `sb-conn-pill ${cls}`;
@@ -690,7 +690,7 @@ async function sendControlPacket(packet, label) {
       if (data?.ok) {
         return await bridgeSendBytes(packet, label);
       }
-      showToast('RFCOMM busy — wait a moment or reopen lid');
+      showToast('Open the case lid or disconnect HeyMelody on phone');
       return false;
     } catch {
       showToast('Bridge unreachable');
@@ -914,31 +914,31 @@ function renderScanDevices() {
   els.scanDeviceList.innerHTML = list
     .map((d) => {
       const isActive = br.connected && br.mac && d.mac && br.mac.toUpperCase() === d.mac.toUpperCase();
-      const isConnected = isActive || (!!d.connected && !br.manualDisconnected);
       const isConnectingThis = !!(br.connectingMac && d.mac && br.connectingMac.toUpperCase() === d.mac.toUpperCase());
-      const status = isConnectingThis
-        ? 'Connecting...'
-        : isConnected
+      const isWinWait = !isActive && !!d.connected && !br.manualDisconnected;
+      const status = isConnectingThis || isWinWait
+        ? 'Connecting…'
+        : isActive
           ? '● Connected'
           : d.paired
             ? 'Paired'
             : 'Ready to pair';
       const btnText = isConnectingThis
-        ? 'Connecting...'
-        : isConnected
+        ? 'Connecting…'
+        : isActive
           ? 'Disconnect'
           : d.paired
             ? 'Connect'
             : 'Pair & Connect';
-      const hintText = isConnected ? status : `${status} · ${d.mac}`;
+      const hintText = isActive ? status : `${status} · ${d.mac}`;
       return `
         <div class="hm-card scan-device-card is-target">
           <img class="scan-thumb" src="${caseImg}" alt="${escapeHtml(d.name)}" />
           <div class="scan-device-info">
             <span class="scan-device-name">${escapeHtml(d.name || 'OnePlus Nord Buds 2')}</span>
-            <span class="scan-device-hint ${isConnected ? 'is-connected' : ''}">${escapeHtml(hintText)}</span>
+            <span class="scan-device-hint ${isActive ? 'is-connected' : ''}">${escapeHtml(hintText)}</span>
           </div>
-          <button class="scan-connect-btn ${isConnected ? 'is-disconnect' : ''}" type="button" data-action="${isConnected ? 'disconnect' : 'connect'}" data-connect-mac="${escapeHtml(d.mac)}" ${isConnectingThis ? 'disabled' : ''}>${btnText}</button>
+          <button class="scan-connect-btn ${isActive ? 'is-disconnect' : ''}" type="button" data-action="${isActive ? 'disconnect' : 'connect'}" data-connect-mac="${escapeHtml(d.mac)}" ${isConnectingThis ? 'disabled' : ''}>${btnText}</button>
         </div>`;
     })
     .join('');

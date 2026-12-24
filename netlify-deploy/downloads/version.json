@@ -1,5 +1,5 @@
 {
-  "version": "1.0.69",
+  "version": "1.0.70",
   "installerUrl": "https://mybuds2.netlify.app/downloads/MyBuds2-Setup.exe",
-  "notes": "Minimal Bluetooth toggle, full-stage radio radar scanner, transparent animated case lid guide, and clean Rescan flow."
+  "notes": "Fixed false Connected badge (now shows amber Connecting until live sync starts), faster non-blocking RFCOMM reconnect, and clearer hint when lid is closed or HeyMelody holds the link."
 }

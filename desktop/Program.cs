@@ -333,7 +333,7 @@ sealed class RfcommManager
     {
         while (true)
         {
-            await Task.Delay(2500);
+            await Task.Delay(_quietFailCount > 2 ? 4000 : 2200);
             if (Connected || _connecting || _manualDisconnect) continue;
             try
             {
@@ -408,6 +408,8 @@ sealed class RfcommManager
         _manualDisconnect = false;
         _quietFailCount = 0;
         EnsureRadioOn(out _, out _);
+        // Wait briefly if a fast background probe is currently finishing
+        for (int i = 0; i < 15 && _connecting; i++) Thread.Sleep(100);
         return ConnectInternal(macInput, quiet: false);
     }
 
@@ -438,7 +440,9 @@ sealed class RfcommManager
                 Thread.Sleep(900);
             }
 
-            foreach (var (uuid, label) in CandidateUuids)
+            // Background quiet probe checks ONLY verified UUID 1107 so it never blocks manual Reconnect or spams the buds
+            var uuidsToTry = quiet ? CandidateUuids.Take(1).ToArray() : CandidateUuids;
+            foreach (var (uuid, label) in uuidsToTry)
             {
                 var sock = NativeBt.socket(NativeBt.AF_BTH, NativeBt.SOCK_STREAM, NativeBt.BTHPROTO_RFCOMM);
                 if (sock == NativeBt.INVALID_SOCKET) continue;
@@ -455,19 +459,22 @@ sealed class RfcommManager
                 NativeBt.closesocket(sock);
             }
 
-            foreach (uint ch in new uint[] { 15, 16, 14, 12, 10, 6, 5, 4, 3, 2, 1, 7, 8, 9, 11, 13, 17, 18, 19, 20 })
+            if (!quiet)
             {
-                var sock = NativeBt.socket(NativeBt.AF_BTH, NativeBt.SOCK_STREAM, NativeBt.BTHPROTO_RFCOMM);
-                if (sock == NativeBt.INVALID_SOCKET) continue;
-                var sa = new NativeBt.SOCKADDR_BTH { addressFamily = NativeBt.AF_BTH, btAddr = btAddr, serviceClassId = Guid.Empty, port = ch };
-                if (NativeBt.connect(sock, ref sa, Marshal.SizeOf<NativeBt.SOCKADDR_BTH>()) == 0)
+                foreach (uint ch in new uint[] { 15, 16, 14, 12, 10, 6, 5 })
                 {
-                    _quietFailCount = 0;
-                    Reconnecting = false;
-                    OnConnected(sock, target, "direct-channel", (int)ch, $"RFCOMM channel {ch}");
-                    return true;
+                    var sock = NativeBt.socket(NativeBt.AF_BTH, NativeBt.SOCK_STREAM, NativeBt.BTHPROTO_RFCOMM);
+                    if (sock == NativeBt.INVALID_SOCKET) continue;
+                    var sa = new NativeBt.SOCKADDR_BTH { addressFamily = NativeBt.AF_BTH, btAddr = btAddr, serviceClassId = Guid.Empty, port = ch };
+                    if (NativeBt.connect(sock, ref sa, Marshal.SizeOf<NativeBt.SOCKADDR_BTH>()) == 0)
+                    {
+                        _quietFailCount = 0;
+                        Reconnecting = false;
+                        OnConnected(sock, target, "direct-channel", (int)ch, $"RFCOMM channel {ch}");
+                        return true;
+                    }
+                    NativeBt.closesocket(sock);
                 }
-                NativeBt.closesocket(sock);
             }
 
             _quietFailCount++;
