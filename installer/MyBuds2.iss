@@ -1,5 +1,5 @@
 #define MyAppName "MyBuds2"
-#define MyAppVersion "1.0.66"
+#define MyAppVersion "1.0.67"
 #define MyAppPublisher "MyBuds2"
 #define MyAppURL "https://mybuds2.netlify.app"
 #define MyAppExeName "MyBuds2.exe"

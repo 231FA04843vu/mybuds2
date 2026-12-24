@@ -520,6 +520,10 @@ body.theme-onboarding {
   color: var(--green);
 }
 
+.scan-connect-btn.is-disconnect {
+  color: #dc2626;
+}
+
 .scan-demo-btn {
   margin-top: 8px;
   border: none;

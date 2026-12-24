@@ -1,5 +1,5 @@
 {
-  "version": "1.0.66",
+  "version": "1.0.67",
   "installerUrl": "https://mybuds2.netlify.app/downloads/MyBuds2-Setup.exe",
-  "notes": "In-app one-click auto-updater, OnePlus Buds-only scan filter, and animated lid-open pairing guide."
+  "notes": "Cleaner Connected status (removed Windows text), Disconnect button when connected, and fixed PC Bluetooth toggle switch."
 }

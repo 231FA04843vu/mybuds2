@@ -90,6 +90,7 @@ const state = {
     btRadioOn: null,
     scanning: false,
     hasScanned: false,
+    manualDisconnected: false,
     connectingMac: null,
     scannedDevices: [],
     connected: false,
@@ -515,14 +516,14 @@ function renderUI() {
     els.connectBtn.textContent = 'Connect';
     els.connectBtn.classList.remove('is-connected');
   } else if (br.available) {
-    const buds = br.devices.find((d) => /oneplus|nord/i.test(d.name || ''));
-    const winConnected = !!buds?.connected;
+    const buds = br.devices.find((d) => isOnePlusBudsName(d.name));
+    const winConnected = !!buds?.connected && !br.manualDisconnected;
     els.deviceNameHeading.textContent = 'OnePlus Nord Buds 2';
-    if (els.connPillText) els.connPillText.textContent = winConnected ? 'Connected to PC' : br.btRadioOn === false ? 'Bluetooth Off' : 'Bridge Ready';
+    if (els.connPillText) els.connPillText.textContent = winConnected ? 'Connected' : br.btRadioOn === false ? 'Bluetooth Off' : 'Disconnected';
     els.scanTitle.textContent = winConnected ? 'Connected' : br.scanning ? 'Scanning...' : 'Connect Bluetooth';
-    els.scanSubLabel.textContent = winConnected ? 'Paired & connected in Windows' : 'Select a device to connect';
+    els.scanSubLabel.textContent = winConnected ? 'Connected' : 'Your OnePlus Buds';
     els.scanDeviceHint.textContent = buds
-      ? `${winConnected ? '● Connected' : 'Windows Paired'} · ${buds.mac}`
+      ? (winConnected ? '● Connected' : `Paired · ${buds.mac}`)
       : br.btRadioOn === false
         ? 'Bluetooth is off — tap Scan or Connect'
         : 'Ready to scan & connect';
@@ -578,23 +579,14 @@ function renderUI() {
   if (els.sbConnStatus && els.sbConnText) {
     let cls = 'offline';
     let label = 'Disconnected';
-    if (br.connected) {
+    if (br.connected || bleConn) {
       cls = 'online';
-      label = bothInCase ? 'Connected · Buds in case' : 'Connected · RFCOMM';
-    } else if (bleConn) {
-      cls = 'online';
-      label = 'Connected · Web Bluetooth';
-    } else if (activeMode) {
-      cls = 'demo';
-      label = 'Demo Mode';
+      label = 'Connected';
     } else if (br.available) {
-      const buds = br.devices.find((d) => /oneplus|nord/i.test(d.name || ''));
-      if (buds?.connected) {
+      const buds = br.devices.find((d) => isOnePlusBudsName(d.name));
+      if (buds?.connected && !br.manualDisconnected) {
         cls = 'online';
-        label = 'Connected to Windows';
-      } else if (bothInCase) {
-        cls = 'offline';
-        label = 'Disconnected · In case';
+        label = 'Connected';
       }
     }
     els.sbConnStatus.className = `sb-conn-pill ${cls}`;
@@ -871,10 +863,11 @@ function renderScanDevices() {
   const rawList = br.hasScanned ? br.scannedDevices : br.devices;
   const list = rawList.filter((d) => isOnePlusBudsName(d.name));
 
-  const key = JSON.stringify({
+    const key = JSON.stringify({
     finish: state.finish,
     scanning: !!br.scanning,
     hasScanned: !!br.hasScanned,
+    manualDisconnected: !!br.manualDisconnected,
     connMac: br.connected ? br.mac : null,
     connectingMac: br.connectingMac,
     list: list.map((d) => [d.mac, d.name, !!d.connected, !!d.paired]),
@@ -922,31 +915,56 @@ function renderScanDevices() {
   els.scanDeviceList.innerHTML = list
     .map((d) => {
       const isActive = br.connected && br.mac && d.mac && br.mac.toUpperCase() === d.mac.toUpperCase();
+      const isConnected = isActive || (!!d.connected && !br.manualDisconnected);
       const isConnectingThis = !!(br.connectingMac && d.mac && br.connectingMac.toUpperCase() === d.mac.toUpperCase());
-      const status = isActive
-        ? '● Connected'
-        : isConnectingThis
-          ? 'Connecting...'
-          : d.connected
-            ? '● Connected in Windows'
-            : d.paired
-              ? 'Paired'
-              : 'Ready to pair';
-      const btnText = isActive ? 'Open' : isConnectingThis ? 'Connecting...' : d.paired ? 'Connect' : 'Pair & Connect';
+      const status = isConnectingThis
+        ? 'Connecting...'
+        : isConnected
+          ? '● Connected'
+          : d.paired
+            ? 'Paired'
+            : 'Ready to pair';
+      const btnText = isConnectingThis
+        ? 'Connecting...'
+        : isConnected
+          ? 'Disconnect'
+          : d.paired
+            ? 'Connect'
+            : 'Pair & Connect';
+      const hintText = isConnected ? status : `${status} · ${d.mac}`;
       return `
         <div class="hm-card scan-device-card is-target">
           <img class="scan-thumb" src="${caseImg}" alt="${escapeHtml(d.name)}" />
           <div class="scan-device-info">
             <span class="scan-device-name">${escapeHtml(d.name || 'OnePlus Nord Buds 2')}</span>
-            <span class="scan-device-hint ${isActive || d.connected ? 'is-connected' : ''}">${escapeHtml(status)} · ${escapeHtml(d.mac)}</span>
+            <span class="scan-device-hint ${isConnected ? 'is-connected' : ''}">${escapeHtml(hintText)}</span>
           </div>
-          <button class="scan-connect-btn ${isActive ? 'is-connected' : ''}" type="button" data-connect-mac="${escapeHtml(d.mac)}" ${isConnectingThis ? 'disabled' : ''}>${btnText}</button>
+          <button class="scan-connect-btn ${isConnected ? 'is-disconnect' : ''}" type="button" data-action="${isConnected ? 'disconnect' : 'connect'}" data-connect-mac="${escapeHtml(d.mac)}" ${isConnectingThis ? 'disabled' : ''}>${btnText}</button>
         </div>`;
     })
     .join('');
 
   els.scanDeviceList.querySelectorAll('[data-connect-mac]').forEach((btn) => {
-    btn.addEventListener('click', () => startConnect(true, btn.dataset.connectMac || null, false, btn));
+    btn.addEventListener('click', async () => {
+      if (btn.dataset.action === 'disconnect') {
+        btn.disabled = true;
+        btn.textContent = 'Disconnecting...';
+        try {
+          await fetch('/api/disconnect', { method: 'POST' });
+        } catch {}
+        state.bridge.connected = false;
+        state.bridge.manualDisconnected = true;
+        state.bridge.handshakeSent = false;
+        state.battery = { left: null, right: null, case: null };
+        state.presence = { left: null, right: null, case: null };
+        state.ancMode = null;
+        showToast('Disconnected');
+        renderUI();
+        return;
+      }
+      state.bridge.manualDisconnected = false;
+      startConnect(true, btn.dataset.connectMac || null, false, btn);
+    });
   });
 }
 
@@ -2013,6 +2031,7 @@ function applyBridgeStatus(data) {
   }
 
   if (state.bridge.connected && !wasConnected) {
+    state.bridge.manualDisconnected = false;
     if (state.demoMode) state.demoMode = false;
     state.bridge.handshakeSent = true;
     setTimeout(syncEqStateFromBuds, 550);
