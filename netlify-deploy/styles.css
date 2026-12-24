@@ -2763,6 +2763,21 @@ code {
     min-width: 0;
   }
 
+  .device-pc-right .noise-pc-card,
+  .device-pc-right > .section-block:not(.pc-only-block),
+  .device-pc-right #pcRefreshBatBtn {
+    transition: opacity 240ms ease, filter 240ms ease;
+  }
+
+  .device-pc-right.is-disconnected .noise-pc-card,
+  .device-pc-right.is-disconnected > .section-block:not(.pc-only-block),
+  .device-pc-right.is-disconnected #pcRefreshBatBtn {
+    opacity: 0.36;
+    filter: grayscale(0.5);
+    pointer-events: none;
+    user-select: none;
+  }
+
   .view#view-device {
     overflow: hidden;
   }

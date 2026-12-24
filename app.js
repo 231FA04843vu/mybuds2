@@ -421,6 +421,7 @@ function renderUI() {
 
   // Hide Quick Actions Reconnect button when earbuds are already connected
   if (els.pcReconnectBtn) els.pcReconnectBtn.classList.toggle('hidden', connected);
+  document.querySelector('.device-pc-right')?.classList.toggle('is-disconnected', !connected);
 
   if (br.connected) {
     els.deviceNameHeading.textContent = br.deviceName || 'OnePlus Nord Buds 2';
@@ -509,7 +510,9 @@ function renderUI() {
   document.querySelectorAll('.eq-radio-row').forEach((row) => {
     row.classList.toggle('active', row.dataset.eq === state.eqPreset);
   });
-  els.eqStateLabel.textContent = state.eqConfirmed ? (EQ_LABELS[state.eqPreset] || 'Balanced') : 'Untested';
+  els.eqStateLabel.textContent = (br.connected && state.eqConfirmed)
+    ? (state.eqPreset === 'custom' ? (state.customEqName || 'Custom1') : (EQ_LABELS[state.eqPreset] || ''))
+    : '';
 
   els.gameModeToggle.checked = state.gameMode;
   applyFinish(state.finish);
@@ -1740,7 +1743,6 @@ function handleRxHexChunk(hex, timeStr) {
         renderUI();
       } else if (parsed?.type === 'basswave') {
         state.bassWave = parsed.level;
-        state.eqConfirmed = true;
         state.lastRxTime = timeStr || new Date().toLocaleTimeString([], { hour12: false });
         renderBassWave();
       } else if (parsed?.type === 'gamemode') {
@@ -1750,7 +1752,6 @@ function handleRxHexChunk(hex, timeStr) {
       } else if (parsed?.type === 'feature_flags') {
         if (parsed.bassWaveEnabled !== undefined) {
           state.bassWaveEnabled = parsed.bassWaveEnabled;
-          state.eqConfirmed = true;
           renderBassWave();
         }
         if (parsed.gameModeEnabled !== undefined) {
@@ -1761,7 +1762,10 @@ function handleRxHexChunk(hex, timeStr) {
       } else if (parsed?.type === 'custom_eq') {
         state.customEqName = parsed.name || 'Custom1';
         state.customEqGains = parsed.gains.slice(0, 6);
-        if (parsed.active) state.eqPreset = 'custom';
+        if (parsed.active) {
+          state.eqPreset = 'custom';
+          state.eqConfirmed = true;
+        }
         renderCustomEqGraph();
         if (parsed.active) renderUI();
       } else if (parsed?.type === 'gestures') {
@@ -1926,7 +1930,7 @@ async function checkForAppUpdate(manual = false) {
       pendingUpdateInfo = null;
       sbUpdatesBtn?.classList.add('hidden');
       if (manual) {
-        showToast(data.offline ? 'Offline — working with Bluetooth only' : `Up to date (v${data.currentVersion || '1.0.74'})`);
+        showToast(data.offline ? 'Offline — working with Bluetooth only' : `Up to date (v${data.currentVersion || '1.0.75'})`);
       }
     }
   } catch {
