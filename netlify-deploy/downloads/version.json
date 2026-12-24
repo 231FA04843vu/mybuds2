@@ -1,5 +1,5 @@
 {
-  "version": "1.0.68",
+  "version": "1.0.69",
   "installerUrl": "https://mybuds2.netlify.app/downloads/MyBuds2-Setup.exe",
-  "notes": "Redesigned No Buds Found pairing card into a clean studio split layout with animated case stage and numbered steps."
+  "notes": "Minimal Bluetooth toggle, full-stage radio radar scanner, transparent animated case lid guide, and clean Rescan flow."
 }

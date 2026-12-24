@@ -8,7 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>MyBuds2</AssemblyName>
     <Product>MyBuds2</Product>
-    <Version>1.0.68</Version>
+    <Version>1.0.69</Version>
     <ApplicationIcon>..\assets\mybuds2-logo.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

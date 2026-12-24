@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nord-buds-2-v68';
+const CACHE_NAME = 'nord-buds-2-v69';
 const ASSETS = [
   './',
   './index.html',

@@ -541,17 +541,10 @@ function renderUI() {
     els.connectBtn.classList.remove('is-connected');
   }
 
-  // Sync PC Bluetooth radio switch & scan controls
-  if (els.btRadioToggle && els.btRadioStatusText) {
-    if (br.available) {
-      els.btRadioToggle.disabled = false;
-      els.btRadioToggle.checked = !!br.btRadioOn;
-      els.btRadioStatusText.textContent = br.btRadioOn ? 'On · Ready to scan & connect' : 'Off · Will turn on automatically';
-    } else {
-      els.btRadioToggle.disabled = true;
-      els.btRadioToggle.checked = false;
-      els.btRadioStatusText.textContent = 'Bridge offline';
-    }
+  // Sync Bluetooth radio switch
+  if (els.btRadioToggle) {
+    els.btRadioToggle.disabled = !br.available;
+    els.btRadioToggle.checked = !!(br.available && br.btRadioOn);
   }
   if (els.scanRadarSpinner && els.scanStatusText && els.scanRescanBtn) {
     const foundBuds = (br.hasScanned ? br.scannedDevices : br.devices).filter((d) => isOnePlusBudsName(d.name));
@@ -876,54 +869,42 @@ function renderScanDevices() {
   lastScanRenderKey = key;
 
   if (els.scanSubLabel) {
-    els.scanSubLabel.textContent = list.length > 0 ? 'Connected' : '';
-    els.scanSubLabel.classList.toggle('hidden', list.length === 0);
+    const showHeader = !br.scanning && list.length > 0;
+    els.scanSubLabel.textContent = showHeader ? 'Connected' : '';
+    els.scanSubLabel.classList.toggle('hidden', !showHeader);
   }
 
+  // State 1: Big centered radio radar scan animation (everything else disappears!)
+  if (br.scanning) {
+    els.scanDeviceList.innerHTML = `
+      <div class="bt-stage bt-scanning-stage" role="status" aria-live="polite">
+        <div class="bt-radar">
+          <span class="bt-radar-ring r1"></span>
+          <span class="bt-radar-ring r2"></span>
+          <span class="bt-radar-ring r3"></span>
+          <span class="bt-radar-sweep"></span>
+          <span class="bt-radar-core" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5" />
+            </svg>
+          </span>
+        </div>
+        <p class="bt-scan-label">Scanning for OnePlus Buds…</p>
+      </div>`;
+    return;
+  }
+
+  // State 2: Not found — radar disappears, transparent case open/close animation + subtle notes + Rescan
   if (list.length === 0) {
     els.scanDeviceList.innerHTML = `
-      <div class="hm-card pair-empty-card">
-        <div class="pair-stage" aria-hidden="true">
-          <div class="pair-stage-glow"></div>
-          <div class="pair-case-wrap">
-            <img class="lid-img lid-img-closed" src="./assets/nord-buds-2-case-white-closed.png" alt="" />
-            <img class="lid-img lid-img-open" src="./assets/nord-buds-2-case-white-open.png" alt="" />
-          </div>
-          <div class="pair-case-shadow"></div>
-          <span class="pair-stage-caption">Open lid to connect</span>
+      <div class="bt-stage bt-notfound-stage">
+        <div class="bt-case-anim" aria-hidden="true">
+          <img class="bt-case-img bt-case-closed" src="./assets/nord-buds-2-case-white-closed.png" alt="" />
+          <img class="bt-case-img bt-case-open" src="./assets/nord-buds-2-case-white-open.png" alt="" />
         </div>
-
-        <div class="pair-content">
-          <div class="pair-eyebrow">
-            <span class="pair-eyebrow-dot ${br.scanning ? 'is-pulse' : ''}"></span>
-            <span>${br.scanning ? 'Searching nearby' : 'Not detected'}</span>
-          </div>
-          <h3 class="pair-title">${br.scanning ? 'Looking for OnePlus Buds…' : 'No buds found'}</h3>
-          <p class="pair-subtitle">Keep your OnePlus Nord Buds 2 close to this PC and make sure they are in range.</p>
-
-          <ol class="pair-steps">
-            <li>
-              <span class="pair-step-num">1</span>
-              <div class="pair-step-body">
-                <strong>Open the charging case lid</strong>
-                <span>Leave both earbuds inside the case.</span>
-              </div>
-            </li>
-            <li>
-              <span class="pair-step-num">2</span>
-              <div class="pair-step-body">
-                <strong>First time pairing?</strong>
-                <span>Hold the reset button on the back for 2s until the light blinks white.</span>
-              </div>
-            </li>
-          </ol>
-
-          <div class="pair-actions">
-            <button id="emptyRescanBtn" class="btn-pill btn-blue pair-scan-btn" type="button" ${br.scanning ? 'disabled' : ''}>
-              ${br.scanning ? 'Scanning…' : 'Scan again'}
-            </button>
-          </div>
-        </div>
+        <p class="bt-open-text">Open the case lid to connect</p>
+        <button id="emptyRescanBtn" class="btn-pill btn-blue bt-rescan-btn" type="button">Rescan</button>
+        <p class="bt-reset-whisper">First time pairing? Press and hold the reset button on the back of the case for 2s.</p>
       </div>`;
     document.getElementById('emptyRescanBtn')?.addEventListener('click', () => runBluetoothScan());
     return;
