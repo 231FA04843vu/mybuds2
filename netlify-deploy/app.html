@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b2236" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="MyBuds2" />
+    <title>MyBuds2</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./assets/mybuds2-logo.png?v=64" />
+    <link rel="apple-touch-icon" href="./assets/mybuds2-logo.png?v=64" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="theme-onboarding">
+    <div class="pc-layout">
+      <!-- Persistent Windows PC Left Sidebar (hidden on narrow mobile screens) -->
+      <aside id="pcSidebar" class="pc-sidebar" aria-label="Windows Desktop Navigation">
+        <div class="sb-brand">
+          <img class="sb-logo-img" src="./assets/mybuds2-logo.png?v=64" alt="MyBuds2 logo" width="44" height="44" />
+          <div class="sb-brand-text">
+            <div class="sb-title"><span class="sb-brand-my">My</span><span class="sb-brand-buds">Buds</span><span class="sb-brand-num">2</span></div>
+            <div class="sb-sub">AUDIO COMPANION</div>
+          </div>
+        </div>
+
+        <div id="sbConnStatus" class="sb-conn-pill offline">
+          <span class="sb-dot"></span>
+          <span id="sbConnText">Disconnected</span>
+        </div>
+
+        <nav class="sb-nav">
+          <button class="sb-nav-btn active" data-nav="device" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6.5a2.8 2.8 0 0 1 2.8 2.8v7.6a1.5 1.5 0 0 1-3 0v-5.1A2.8 2.8 0 0 1 7.5 6.5Z"/><path d="M16.5 6.5a2.8 2.8 0 0 0-2.8 2.8v7.6a1.5 1.5 0 0 0 3 0v-5.1a2.8 2.8 0 0 0-.2-5.3Z"/></svg>
+            <span>Device</span>
+          </button>
+          <button class="sb-nav-btn" data-nav="controls" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11V6a1.5 1.5 0 0 1 3 0v6"/><path d="M15 10.5a1.4 1.4 0 0 1 2.8 0V14"/><path d="M17.8 11.5a1.3 1.3 0 0 1 2.5 0V15a6 6 0 0 1-6 6h-2.1a5.5 5.5 0 0 1-4.1-1.8l-2.4-2.8a1.4 1.4 0 0 1 2-1.9L10 16v-5a1.5 1.5 0 0 1 2 0"/></svg>
+            <span>Earbud controls</span>
+          </button>
+          <button class="sb-nav-btn" data-nav="eq" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+            <span>Sound Master EQ</span>
+          </button>
+          <button class="sb-nav-btn" data-nav="features" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Overview</span>
+          </button>
+        </nav>
+
+        <div class="sb-footer">
+          <div class="sb-build-meta" aria-label="Build version">
+            <span class="sb-build-label">Build</span>
+            <span id="sbBuildVersion" class="sb-build-version">v1.0.64</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="app-shell">
+      <!-- ================= 1. ONBOARDING / ADD A DEVICE ================= -->
+      <section id="view-onboarding" class="view view-dark active" aria-label="Add a device">
+        <div class="onboard-top"></div>
+
+        <div class="onboard-copy">
+          <h1>Add a device<br />Enjoy your music</h1>
+        </div>
+
+        <!-- Sweeping cobalt-blue geometric musical note / arc artwork -->
+        <div class="onboard-art" aria-hidden="true">
+          <svg viewBox="0 0 360 410" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="gmStem" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#052f70" />
+                <stop offset="55%" stop-color="#0b5fe0" />
+                <stop offset="100%" stop-color="#1978ff" />
+              </linearGradient>
+              <linearGradient id="gmHead" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+                <stop offset="0%" stop-color="#1673ff" />
+                <stop offset="52%" stop-color="#0b4ab5" />
+                <stop offset="100%" stop-color="#07224d" />
+              </linearGradient>
+              <linearGradient id="gmBar" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0f5bd1" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#0a2c59" stop-opacity="0.15" />
+              </linearGradient>
+              <linearGradient id="gmTop" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#1368ed" />
+                <stop offset="45%" stop-color="#0e50b8" />
+                <stop offset="100%" stop-color="#0b2236" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <!-- Soft background horizontal ribbons -->
+            <rect x="148" y="130" width="212" height="62" fill="url(#gmBar)" />
+            <rect x="148" y="218" width="212" height="62" fill="url(#gmBar)" />
+            <rect x="148" y="306" width="212" height="62" fill="url(#gmBar)" />
+            <!-- Top curved sweeping arm -->
+            <path d="M88 128 C88 58 134 26 206 26 L360 26 L360 92 L198 92 C164 92 152 104 152 132 Z" fill="url(#gmTop)" />
+            <!-- Vertical main stem -->
+            <rect x="88" y="92" width="66" height="270" fill="url(#gmStem)" />
+            <!-- Large rounded note head -->
+            <ellipse cx="42" cy="276" rx="126" ry="122" fill="url(#gmHead)" />
+          </svg>
+        </div>
+
+        <div class="onboard-actions">
+          <button id="onboardAddBtn" class="onboard-add-btn" type="button">Add</button>
+        </div>
+      </section>
+
+      <!-- ================= 2. SCANNING / CONNECTING ================= -->
+      <section id="view-scan" class="view view-page" aria-label="Scanning for earbuds">
+        <header class="page-topbar">
+          <button id="scanBackBtn" class="nav-back-btn" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M11 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <h1 id="scanTitle" class="page-title">Connect Bluetooth</h1>
+        </header>
+
+        <div id="btRadioCard" class="hm-card bt-radio-card">
+          <div class="bt-radio-info">
+            <span class="bt-radio-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5" />
+              </svg>
+            </span>
+            <div class="bt-radio-copy">
+              <span class="bt-radio-title">PC Bluetooth</span>
+              <span id="btRadioStatusText" class="bt-radio-sub">Checking...</span>
+            </div>
+          </div>
+          <label class="switch" aria-label="Toggle PC Bluetooth">
+            <input id="btRadioToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="scan-toolbar">
+          <div id="scanSpinnerRow" class="scan-status-row">
+            <span id="scanRadarSpinner" class="radar-spinner hidden" aria-hidden="true"></span>
+            <span id="scanStatusText">Ready to scan</span>
+          </div>
+          <button id="scanRescanBtn" class="scan-rescan-btn" type="button">Scan</button>
+        </div>
+
+        <p id="scanSubLabel" class="scan-section-label">Select a device to connect</p>
+
+        <div id="scanDeviceList" class="scan-device-list">
+          <div class="hm-card scan-device-card">
+            <img
+              id="scanThumbImg"
+              class="scan-thumb"
+              src="./assets/nord-buds-2-case-white.jpg"
+              alt="OnePlus Nord Buds 2"
+            />
+            <div class="scan-device-info">
+              <span class="scan-device-name">OnePlus Nord Buds 2</span>
+              <span id="scanDeviceHint" class="scan-device-hint">Bluetooth · Auto-enable &amp; connect</span>
+            </div>
+            <button id="connectBtn" class="scan-connect-btn" type="button">Connect</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 3. DEVICE HOME ================= -->
+      <section id="view-device" class="view" aria-label="Device overview">
+        <header class="device-topbar">
+          <button id="menuFinishBtn" class="icon-btn" type="button" title="OnePlus Nord Buds 2 Features" aria-label="OnePlus Nord Buds 2 Features">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h8M4 11h5.5M4 16h6" />
+              <path d="M14.5 9.5a2.6 2.6 0 0 1 5.2 0v4.8a1.4 1.4 0 0 1-2.8 0v-2.6" />
+            </svg>
+          </button>
+
+          <div class="device-topbar-right">
+            <button id="deviceAddBtn" class="icon-btn" type="button" title="Add or reconnect device" aria-label="Add or reconnect device">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+            <button id="moreMenuBtn" class="icon-btn" type="button" title="More options" aria-label="More options">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="5.5" r="1.6" />
+                <circle cx="12" cy="12" r="1.6" />
+                <circle cx="12" cy="18.5" r="1.6" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Title + Inline Micro Battery Row (EXACT screenshot layout) -->
+        <div class="device-head">
+          <h1 id="deviceNameHeading" class="device-title">OnePlus Nord Buds 2</h1>
+          <div class="inline-battery" aria-label="Battery status">
+            <span class="ibat-item">
+              <svg class="case-mini-icon" viewBox="0 0 18 14" width="15" height="12" fill="currentColor" aria-hidden="true">
+                <rect x="1" y="2" width="16" height="10" rx="4.5" />
+                <rect x="1.5" y="5.5" width="15" height="1" fill="#f3f4f6" />
+                <circle cx="9" cy="8.8" r="1" fill="#f3f4f6" />
+              </svg>
+              <span id="batCaseVal">—</span><span id="batCaseBolt" class="charge-bolt hidden" aria-label="Charging">⚡</span>
+            </span>
+            <span class="ibat-item">
+              <span class="ibat-circle">L</span>
+              <span id="batLeftVal">—</span>
+            </span>
+            <span class="ibat-item">
+              <span class="ibat-circle">R</span>
+              <span id="batRightVal">—</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Compatibility notice if browser lacks Web Bluetooth -->
+        <section id="envBanner" class="banner hidden" role="status">
+          <div class="banner-body">
+            <strong id="envBannerTitle">Open in Bluefy for Bluetooth</strong>
+            <p id="envBannerText">
+              iPhone Safari and iOS Chrome block Web Bluetooth. Use Chrome on desktop/Android, or launch this page in Bluefy on iPhone.
+            </p>
+          </div>
+          <div class="banner-actions">
+            <a id="openInBluefyBtn" class="btn-pill btn-blue btn-sm" href="#">Open in Bluefy</a>
+            <button id="envDismissBtn" class="btn-pill btn-light btn-sm" type="button">Dismiss</button>
+          </div>
+        </section>
+
+        <!-- Open Charging Case Hero + Live Presence/Battery Cards (2-col on Windows PC) -->
+        <div class="device-pc-grid">
+          <div class="device-pc-left">
+            <div class="hm-card hero-panel">
+              <!-- 3-Slot EXACT Real Nord Buds 2 Photos: LEFT BUD — CASE (CENTER) — RIGHT BUD -->
+              <div class="status-cards-grid liquid-grid" aria-label="Earbuds and case live status">
+                <!-- LEFT BUD -->
+                <div class="status-slot liquid-slot" id="slotLeft">
+                  <div class="liquid-figure real-bud-fig">
+                    <img
+                      class="real-bud-img real-bud-full"
+                      src="./assets/nord-buds-2-bud-left-real.png"
+                      alt="Left OnePlus Nord Buds 2"
+                    />
+                    <span class="bud-disc-badge left-disc" aria-hidden="true">L</span>
+                    <span id="chargeLeftBadge" class="thunder-overlay bud-thunder hidden" title="Charging" aria-label="Charging">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" /></svg>
+                    </span>
+                  </div>
+                  <div class="liquid-pct"><span id="slotLeftPct">—</span><span class="pct-sym" id="slotLeftSym"></span></div>
+                  <div class="mini-bat-track" aria-hidden="true"><div id="slotLeftBar" class="mini-bat-fill"></div></div>
+                  <span id="stateLeftPill" class="presence-pill unknown hidden"></span>
+                </div>
+
+                <!-- CASE (CENTER — exact real Open & Closed OnePlus Nord Buds 2 photos) -->
+                <div class="status-slot liquid-slot case-slot" id="slotCase">
+                  <div class="liquid-figure case-fig case-photo-fig">
+                    <div class="case-layer case-layer-closed">
+                      <img
+                        class="case-state-img"
+                        src="./assets/nord-buds-2-case-white-closed.png"
+                        alt="OnePlus Nord Buds 2 closed case"
+                      />
+                      <span class="case-photo-led mini-led led-closed-pos led-orange" aria-hidden="true"></span>
+                    </div>
+                    <div class="case-layer case-layer-open">
+                      <img
+                        id="slotCaseOpenImg"
+                        class="case-state-img"
+                        src="./assets/nord-buds-2-case-white-open.png"
+                        alt="OnePlus Nord Buds 2 open case"
+                      />
+                      <span class="case-photo-led mini-led led-open-pos led-orange" aria-hidden="true"></span>
+                    </div>
+                    <span id="chargeCaseBadge" class="thunder-overlay hidden" title="Charging" aria-label="Charging">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" /></svg>
+                    </span>
+                  </div>
+                  <div class="liquid-pct"><span id="slotCasePct">—</span><span class="pct-sym" id="slotCaseSym"></span></div>
+                  <div class="mini-bat-track case-bat-track" aria-hidden="true"><div id="slotCaseBar" class="mini-bat-fill"></div></div>
+                  <span id="stateCasePill" class="presence-pill unknown hidden"></span>
+                </div>
+
+                <!-- RIGHT BUD -->
+                <div class="status-slot liquid-slot" id="slotRight">
+                  <div class="liquid-figure real-bud-fig">
+                    <img
+                      class="real-bud-img real-bud-full"
+                      src="./assets/nord-buds-2-bud-right-real.png"
+                      alt="Right OnePlus Nord Buds 2"
+                    />
+                    <span class="bud-disc-badge right-disc" aria-hidden="true">R</span>
+                    <span id="chargeRightBadge" class="thunder-overlay bud-thunder hidden" title="Charging" aria-label="Charging">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" /></svg>
+                    </span>
+                  </div>
+                  <div class="liquid-pct"><span id="slotRightPct">—</span><span class="pct-sym" id="slotRightSym"></span></div>
+                  <div class="mini-bat-track" aria-hidden="true"><div id="slotRightBar" class="mini-bat-fill"></div></div>
+                  <span id="stateRightPill" class="presence-pill unknown hidden"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="device-pc-right">
+            <!-- 3 Floating Circular Noise Control Buttons -->
+            <div class="hm-card noise-pc-card">
+              <div class="noise-row" role="group" aria-label="Noise control mode">
+                <button class="noise-btn" data-anc="anc" type="button">
+                  <span class="noise-circle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="10.2" r="3.2" fill="currentColor" stroke="none" />
+                      <path d="M6.8 18.8c1.1-2.5 3-3.6 5.2-3.6s4.1 1.1 5.2 3.6" fill="currentColor" stroke="none" />
+                      <path d="M6.2 11.2a5.8 5.8 0 0 1 11.6 0" />
+                    </svg>
+                  </span>
+                  <span class="noise-label">Noise cancellation</span>
+                </button>
+
+                <button class="noise-btn active" data-anc="off" type="button">
+                  <span class="noise-circle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="10" r="3.1" fill="currentColor" stroke="none" />
+                      <path d="M6.9 18.6c1.1-2.4 2.9-3.4 5.1-3.4s4 1 5.1 3.4" fill="currentColor" stroke="none" />
+                      <path d="M4.5 4.5l15 15" stroke-width="2" />
+                    </svg>
+                  </span>
+                  <span class="noise-label">Off</span>
+                </button>
+
+                <button class="noise-btn" data-anc="transparency" type="button">
+                  <span class="noise-circle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="10.2" r="3.1" fill="currentColor" stroke="none" />
+                      <path d="M6.8 18.8c1.1-2.5 3-3.6 5.2-3.6s4.1 1.1 5.2 3.6" fill="currentColor" stroke="none" />
+                      <path d="M5.4 10.6a6.6 6.6 0 0 1 13.2 0" stroke-dasharray="1.6 2.6" />
+                    </svg>
+                  </span>
+                  <span class="noise-label">Transparency</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Audio effects -->
+            <div class="section-block">
+              <h2 class="section-label">Audio effects</h2>
+              <div class="hm-card">
+                <button id="openEqBtn" class="list-row clickable" type="button">
+                  <span class="row-title">Sound Master EQ</span>
+                  <span class="row-right">
+                    <span id="eqStateLabel" class="row-value">Untested</span>
+                    <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Gaming features -->
+            <div class="section-block">
+              <h2 class="section-label">Gaming features</h2>
+              <div class="hm-card">
+                <div class="list-row">
+                  <div class="row-text">
+                    <span class="row-title">Game mode</span>
+                    <span class="row-sub">Sync audio and video and reduce game lag for a smoother experience.</span>
+                  </div>
+                  <label class="ios-switch" aria-label="Toggle Game mode">
+                    <input id="gameModeToggle" type="checkbox" />
+                    <span class="ios-track"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Desktop quick actions -->
+            <div class="section-block pc-only-block">
+              <h2 class="section-label">Quick actions</h2>
+              <div class="hm-card pad-card quick-pc-actions">
+                <button id="pcRefreshBatBtn" class="btn-pill btn-light btn-sm" type="button">Refresh battery</button>
+                <button id="pcReconnectBtn" class="btn-pill btn-blue btn-sm" type="button">Reconnect</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. SOUND MASTER EQ SUBPAGE ================= -->
+      <section id="view-eq" class="view view-page" aria-label="Sound Master EQ">
+        <header class="page-topbar">
+          <button id="eqBackBtn" class="nav-back-btn" type="button" aria-label="Back to Device">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M11 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <h1 class="page-title">Sound Master EQ</h1>
+        </header>
+
+        <div class="section-block">
+          <h2 class="section-label">Recommended</h2>
+          <div class="hm-card list-card">
+            <button class="eq-radio-row" data-eq="balanced" type="button">
+              <span class="row-title">Balanced (Default)</span>
+              <span class="radio-ring" aria-hidden="true"></span>
+            </button>
+            <div class="row-divider"></div>
+            <button class="eq-radio-row" data-eq="bold" type="button">
+              <span class="row-title-inline">
+                <span class="row-title">Bold</span>
+                <span class="featured-badge">Featured</span>
+              </span>
+              <span class="radio-ring" aria-hidden="true"></span>
+            </button>
+            <div class="row-divider"></div>
+            <button class="eq-radio-row" data-eq="serenade" type="button">
+              <span class="row-title">Clear Vocals</span>
+              <span class="radio-ring" aria-hidden="true"></span>
+            </button>
+            <div class="row-divider"></div>
+            <button class="eq-radio-row active" data-eq="bass" type="button">
+              <span class="row-title">Bass</span>
+              <span class="radio-ring" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="hm-card pad-card basswave-card">
+            <div class="basswave-top">
+              <div class="row-text">
+                <span class="row-title">BassWave™</span>
+                <span class="row-sub">Dynamically boost bass to deliver deep bass with clarity and fidelity.</span>
+              </div>
+              <label class="ios-switch" aria-label="Toggle BassWave">
+                <input id="bassWaveToggle" type="checkbox" checked />
+                <span class="ios-track"></span>
+              </label>
+            </div>
+
+            <div class="basswave-slider-area">
+              <div class="basswave-val-row">
+                <span id="bassWaveValue" class="basswave-val">0</span>
+              </div>
+              <div class="dotted-slider-wrap">
+                <div class="dotted-track" aria-hidden="true">
+                  <div id="bassWaveFill" class="dotted-fill" style="width: 50%"></div>
+                  <div class="dotted-dots">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+                <input id="bassWaveSlider" class="dotted-input" type="range" min="-5" max="5" step="1" value="0" aria-label="BassWave intensity" />
+              </div>
+              <div class="slider-ends">
+                <span>-5</span>
+                <span>0</span>
+                <span>+5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-label">Custom</h2>
+          <div class="hm-card list-card">
+            <button id="openCustomEqRow" class="eq-radio-row hidden" data-eq="custom" type="button">
+              <span class="row-title" id="customEqRowName">Custom1</span>
+              <span class="radio-ring" aria-hidden="true"></span>
+            </button>
+            <div id="customEqRowDivider" class="row-divider hidden"></div>
+            <button id="addCustomEqBtn" class="list-row clickable" type="button">
+              <span class="custom-eq-link" id="addCustomEqLabel">Add equalizer</span>
+              <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- HeyMelody-style Custom1 6-Band Equalizer Modal Sheet -->
+        <div id="customEqModal" class="eq-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="eqModalTitle">
+          <div class="eq-modal-sheet">
+            <div class="eq-modal-head">
+              <button id="eqModalCloseBtn" class="eq-modal-icon-btn" type="button" aria-label="Close equalizer">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 12H5M11 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <span id="eqModalTitle" class="eq-modal-title">Custom1</span>
+              <input id="eqModalTitleInput" class="eq-modal-title-input hidden" type="text" maxlength="16" aria-label="Equalizer name" />
+              <button id="eqModalEditBtn" class="eq-modal-icon-btn" type="button" aria-label="Rename equalizer">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="eq-modal-subhead">
+              <span class="eq-modal-label">Equalizer</span>
+              <button id="eqModalResetBtn" class="eq-modal-reset-btn" type="button">Reset</button>
+            </div>
+
+            <div class="eq-graph-layout">
+              <div class="eq-y-axis" aria-hidden="true">
+                <span>+6 dB</span>
+                <span>0 dB</span>
+                <span>-6 dB</span>
+              </div>
+
+              <div class="eq-graph-main">
+                <div id="eqGraphWrap" class="eq-graph-wrap">
+                  <svg id="eqGraphSvg" class="eq-graph-svg" viewBox="0 0 300 200" preserveAspectRatio="none" aria-label="6-band equalizer curve">
+                    <defs>
+                      <linearGradient id="eqAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.42" />
+                        <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.04" />
+                      </linearGradient>
+                    </defs>
+                    <g id="eqGridLines" stroke="#e5e7eb" stroke-width="1.2"></g>
+                    <path id="eqAreaPath" fill="url(#eqAreaGrad)" d="" />
+                    <path id="eqLinePath" fill="none" stroke="#0b74ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="" />
+                  </svg>
+                  <div id="eqNodesLayer" class="eq-nodes-layer"></div>
+                </div>
+
+                <div class="eq-x-labels">
+                  <span>62</span>
+                  <span>250</span>
+                  <span>1k</span>
+                  <span>4k</span>
+                  <span>8k</span>
+                  <span>16k</span>
+                </div>
+                <div class="eq-freq-ends">
+                  <span>Low freq</span>
+                  <span>High freq</span>
+                </div>
+              </div>
+            </div>
+
+            <button id="saveCustomEqBtn" class="btn-pill btn-blue eq-modal-save-btn" type="button">Apply</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. EARBUD CONTROLS ================= -->
+      <section id="view-controls" class="view view-page" aria-label="Earbud controls">
+        <header class="page-topbar">
+          <button class="nav-back-btn" data-back="device" type="button" aria-label="Back to Device">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M11 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <h1 class="page-title">Earbud controls</h1>
+        </header>
+
+        <div class="bud-hero-area">
+          <div id="budVisual" class="bud-visual left">
+            <img
+              id="singleBudImg"
+              class="single-bud-img"
+              src="./assets/nord-buds-2-bud-white.jpg"
+              alt="OnePlus Nord Buds 2 touch control area"
+            />
+          </div>
+        </div>
+
+        <div class="lr-toggle-wrap">
+          <button class="lr-btn active" data-side="left" type="button">Left</button>
+          <button class="lr-btn" data-side="right" type="button">Right</button>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-label">When not on a call</h2>
+          <div class="hm-card list-card">
+            <button class="list-row clickable gesture-row" data-gesture="single" type="button">
+              <span class="row-title" id="lblSingleTap">Single-tap left earbud</span>
+              <span class="row-right">
+                <span class="row-value" id="valSingleTap">—</span>
+                <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+              </span>
+            </button>
+            <div class="row-divider"></div>
+
+            <button class="list-row clickable gesture-row" data-gesture="double" type="button">
+              <span class="row-title" id="lblDoubleTap">Double-tap left earbud</span>
+              <span class="row-right">
+                <span class="row-value" id="valDoubleTap">—</span>
+                <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+              </span>
+            </button>
+            <div class="row-divider"></div>
+
+            <button class="list-row clickable gesture-row" data-gesture="triple" type="button">
+              <span class="row-title" id="lblTripleTap">Triple-tap left earbud</span>
+              <span class="row-right">
+                <span class="row-value" id="valTripleTap">—</span>
+                <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+              </span>
+            </button>
+            <div class="row-divider"></div>
+
+            <button class="list-row clickable gesture-row" data-gesture="hold" type="button">
+              <span class="row-title">Touch and hold</span>
+              <span class="row-right wrap-right">
+                <span class="row-value multi-line" id="valHoldTap">—</span>
+                <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+              </span>
+            </button>
+            <div class="row-divider"></div>
+
+            <button class="list-row clickable gesture-row" data-gesture="longHold" type="button">
+              <span class="row-title">Long touch and hold</span>
+              <span class="row-right">
+                <span class="row-value" id="valLongHoldTap">—</span>
+                <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- HeyMelody-style Gesture Action Picker Modal -->
+        <div id="gestureModal" class="eq-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gestureModalTitle">
+          <div class="eq-modal-sheet gesture-modal-sheet">
+            <div class="eq-modal-head gesture-modal-head">
+              <span id="gestureModalTitle" class="eq-modal-title">Select action</span>
+              <button id="gestureModalCloseBtn" class="eq-modal-icon-btn" type="button" aria-label="Close picker">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div id="gestureModalOptions" class="gesture-options-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FEATURES / OVERVIEW SUBPAGE ================= -->
+      <section id="view-features" class="view view-page" aria-label="OnePlus Nord Buds 2 Features">
+        <header class="page-topbar">
+          <button class="nav-back-btn" data-back="device" type="button" aria-label="Back to Device">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M11 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <h1 class="page-title">Overview</h1>
+        </header>
+
+        <!-- Clean Product Hero -->
+        <div class="hm-card feat-hero-card">
+          <h2 class="feat-hero-title">OnePlus Nord Buds 2</h2>
+          <div class="feat-hero-imgs">
+            <div class="feat-img-col">
+              <img src="./assets/nord-buds-2-case-white.jpg" alt="OnePlus Nord Buds 2 Lightning White" />
+              <span>Lightning White</span>
+            </div>
+            <div class="feat-img-col">
+              <img src="./assets/nord-buds-2-case-gray.jpg" alt="OnePlus Nord Buds 2 Thunder Gray" />
+              <span>Thunder Gray</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Concise Highlight Grid -->
+        <div class="feat-grid">
+          <article class="hm-card feat-tile">
+            <div class="feat-tile-val">12.4 mm</div>
+            <div class="feat-tile-title">Dynamic Drivers</div>
+            <div class="feat-tile-sub">BassWave™ · Titanized</div>
+          </article>
+
+          <article class="hm-card feat-tile">
+            <div class="feat-tile-val">25 dB</div>
+            <div class="feat-tile-title">Active Noise Cancel</div>
+            <div class="feat-tile-sub">ANC &amp; Transparency</div>
+          </article>
+
+          <article class="hm-card feat-tile">
+            <div class="feat-tile-val">36 hrs</div>
+            <div class="feat-tile-title">Total Playback</div>
+            <div class="feat-tile-sub">10 min → 5 hrs</div>
+          </article>
+
+          <article class="hm-card feat-tile">
+            <div class="feat-tile-val">4 Mics</div>
+            <div class="feat-tile-title">AI Clear Calls</div>
+            <div class="feat-tile-sub">Dual-mic per bud</div>
+          </article>
+
+          <article class="hm-card feat-tile">
+            <div class="feat-tile-val">IP55</div>
+            <div class="feat-tile-title">Water Resistant</div>
+            <div class="feat-tile-sub">Sweat &amp; splash</div>
+          </article>
+
+          <article class="hm-card feat-tile">
+            <div class="feat-tile-val">94 ms</div>
+            <div class="feat-tile-title">Bluetooth 5.3</div>
+            <div class="feat-tile-sub">Fast Pair ready</div>
+          </article>
+        </div>
+
+        <!-- Specifications -->
+        <div class="section-block">
+          <h2 class="section-label">Specifications</h2>
+          <div class="hm-card list-card feat-specs">
+            <div class="spec-row"><span>Drivers</span><strong>12.4 mm Dynamic</strong></div>
+            <div class="row-divider"></div>
+            <div class="spec-row"><span>Audio</span><strong>Dolby Atmos · Dirac</strong></div>
+            <div class="row-divider"></div>
+            <div class="spec-row"><span>Noise Control</span><strong>25 dB ANC · Transparency</strong></div>
+            <div class="row-divider"></div>
+            <div class="spec-row"><span>Microphones</span><strong>4 (2 per bud)</strong></div>
+            <div class="row-divider"></div>
+            <div class="spec-row"><span>ANC Off</span><strong>7 hrs · 36 hrs w/ case</strong></div>
+            <div class="row-divider"></div>
+            <div class="spec-row"><span>ANC On</span><strong>5 hrs · 27 hrs w/ case</strong></div>
+            <div class="row-divider"></div>
+            <div class="spec-row"><span>Fast Charge</span><strong>10 min → 5 hrs</strong></div>
+            <div class="row-divider"></div>
+            <div class="spec-row"><span>Bluetooth</span><strong>5.3 · 94 ms latency</strong></div>
+            <div class="row-divider"></div>
+            <div class="spec-row"><span>Rating</span><strong>IP55 (Earbuds)</strong></div>
+            <div class="row-divider"></div>
+            <div class="spec-row"><span>Weight</span><strong>4.7 g bud · 37.5 g case</strong></div>
+            <div class="row-divider"></div>
+            <div class="spec-row"><span>Case Size</span><strong>68 × 28.9 × 35.5 mm</strong></div>
+          </div>
+        </div>
+
+        <a
+          class="btn-pill btn-light full-width feat-official-link"
+          href="https://www.oneplus.in/oneplus-nord-buds-2"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Official Product Page ↗
+        </a>
+      </section>
+
+      <!-- ================= BOTTOM TAB BAR (visible on Device / Controls / About) ================= -->
+      <nav id="tabbar" class="tabbar hidden" aria-label="Primary Navigation">
+        <button class="tab-btn active" data-tab="device" type="button">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7.5 6.5a2.8 2.8 0 0 1 2.8 2.8v7.6a1.5 1.5 0 0 1-3 0v-5.1A2.8 2.8 0 0 1 7.5 6.5Z" />
+              <path d="M16.5 6.5a2.8 2.8 0 0 0-2.8 2.8v7.6a1.5 1.5 0 0 0 3 0v-5.1a2.8 2.8 0 0 0-.2-5.3Z" />
+              <circle cx="7.5" cy="9.2" r="1" fill="currentColor" stroke="none" />
+              <circle cx="16.5" cy="9.2" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span>Device</span>
+        </button>
+
+        <button class="tab-btn" data-tab="controls" type="button">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 11V6a1.5 1.5 0 0 1 3 0v6" />
+              <path d="M15 10.5a1.4 1.4 0 0 1 2.8 0V14" />
+              <path d="M17.8 11.5a1.3 1.3 0 0 1 2.5 0V15a6 6 0 0 1-6 6h-2.1a5.5 5.5 0 0 1-4.1-1.8l-2.4-2.8a1.4 1.4 0 0 1 2-1.9L10 16v-5a1.5 1.5 0 0 1 2 0" />
+              <path d="M9.6 4.4a4.2 4.2 0 0 1 7.6 1" opacity="0.7" />
+            </svg>
+          </span>
+          <span>Earbud controls</span>
+        </button>
+      </nav>
+      </div>
+    </div>
+
+    <!-- Subtle overflow quick menu (top-right ⋮ on Device page) -->
+    <div id="quickMenu" class="quick-menu hidden" role="menu">
+      <button id="qmDisconnectBtn" type="button" role="menuitem">Disconnect / Home</button>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Authentic luxury Realme GT Mode plasma ring animation -->
+    <div id="gameModeOverlay" class="gt-overlay hidden" aria-hidden="true">
+      <div class="gt-backdrop"></div>
+      <canvas id="gtCanvas" class="gt-canvas"></canvas>
+      <div class="gt-core">
+        <div class="gt-inner-disc">
+          <span class="gt-wordmark">GT</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="gameModeOffPill" class="gt-off-pill hidden" aria-hidden="true">
+      <span>Game Mode Off</span>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+# Netlify local state (never commit)
+.netlify
+.netlify/
+
+# .NET build intermediates
+bridge/bin/
+bridge/obj/
+desktop/bin/
+desktop/obj/
+release/MyBuds2/
+release/MyBuds2-Windows/
+*.pdb
+*.user
+*.suo
+
+# OS junk
+.DS_Store
+Thumbs.db
