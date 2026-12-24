@@ -89,6 +89,7 @@ const state = {
     available: false,
     btRadioOn: null,
     scanning: false,
+    hasScanned: false,
     connectingMac: null,
     scannedDevices: [],
     connected: false,
@@ -552,19 +553,22 @@ function renderUI() {
     }
   }
   if (els.scanRadarSpinner && els.scanStatusText && els.scanRescanBtn) {
+    const foundBuds = (br.hasScanned ? br.scannedDevices : br.devices).filter((d) => isOnePlusBudsName(d.name));
     els.scanRadarSpinner.classList.toggle('hidden', !br.scanning);
     els.scanRescanBtn.disabled = !!br.scanning || !br.available;
     els.scanRescanBtn.textContent = br.scanning ? 'Scanning...' : 'Scan';
     if (br.scanning) {
-      els.scanStatusText.textContent = 'Scanning nearby Bluetooth devices...';
+      els.scanStatusText.textContent = 'Searching for OnePlus Buds...';
     } else if (br.connected) {
       els.scanStatusText.textContent = `Connected to ${br.deviceName || 'OnePlus Nord Buds 2'}`;
     } else if (br.btRadioOn === false) {
       els.scanStatusText.textContent = 'Tap Scan to auto-enable Bluetooth';
-    } else if (br.scannedDevices.length > 0) {
-      els.scanStatusText.textContent = `Found ${br.scannedDevices.length} Bluetooth device${br.scannedDevices.length === 1 ? '' : 's'}`;
+    } else if (foundBuds.length > 0) {
+      els.scanStatusText.textContent = `Found ${foundBuds.length} OnePlus Buds device${foundBuds.length === 1 ? '' : 's'}`;
+    } else if (br.hasScanned) {
+      els.scanStatusText.textContent = 'No buds found';
     } else {
-      els.scanStatusText.textContent = 'Tap Scan to search nearby devices';
+      els.scanStatusText.textContent = 'Tap Scan to find your OnePlus Buds';
     }
   }
   renderScanDevices();
@@ -853,26 +857,70 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function isOnePlusBudsName(name) {
+  const n = String(name || '');
+  return (/oneplus/i.test(n) && /buds/i.test(n)) || /nord\s*buds/i.test(n);
+}
+
 let lastScanRenderKey = '';
 function renderScanDevices() {
   if (!els.scanDeviceList) return;
   const br = state.bridge;
-  const list = br.scannedDevices.length > 0 ? br.scannedDevices : br.devices;
-  if (!br.available || list.length === 0) return;
+  if (!br.available) return;
+
+  const rawList = br.hasScanned ? br.scannedDevices : br.devices;
+  const list = rawList.filter((d) => isOnePlusBudsName(d.name));
 
   const key = JSON.stringify({
     finish: state.finish,
+    scanning: !!br.scanning,
+    hasScanned: !!br.hasScanned,
     connMac: br.connected ? br.mac : null,
     connectingMac: br.connectingMac,
-    list: list.map((d) => [d.mac, d.name, !!d.connected, !!d.paired, !!d.isTarget]),
+    list: list.map((d) => [d.mac, d.name, !!d.connected, !!d.paired]),
   });
   if (key === lastScanRenderKey) return;
   lastScanRenderKey = key;
 
-  const caseImg = state.finish === 'gray' ? './assets/nord-buds-2-case-gray-closed.png' : './assets/nord-buds-2-case-white-closed.png';
+  if (els.scanSubLabel) {
+    els.scanSubLabel.textContent = list.length > 0
+      ? 'Your OnePlus Buds'
+      : br.scanning
+        ? 'Looking for OnePlus Buds nearby...'
+        : 'Waiting for your buds';
+  }
+
+  if (list.length === 0) {
+    els.scanDeviceList.innerHTML = `
+      <div class="hm-card lid-empty-card">
+        <div class="lid-anim-stage" aria-hidden="true">
+          <img class="lid-img lid-img-closed" src="./assets/nord-buds-2-case-white-closed.png" alt="" />
+          <img class="lid-img lid-img-open" src="./assets/nord-buds-2-case-white-open.png" alt="" />
+          <span class="lid-pairing-led"></span>
+          <span class="lid-lift-arrow">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5" />
+              <polyline points="6 11 12 5 18 11" />
+            </svg>
+          </span>
+        </div>
+        <h3 class="lid-empty-title">${br.scanning ? 'Searching for OnePlus Buds...' : 'No buds found'}</h3>
+        <p class="lid-empty-sub">Please open the charging case lid and keep the buds close to your PC.</p>
+        <div class="lid-reset-note">
+          <span class="lid-reset-badge">First time pairing?</span>
+          <span>Press and hold the <strong>reset button on the back</strong> of the case until the light blinks white.</span>
+        </div>
+        <button id="emptyRescanBtn" class="btn-pill btn-blue btn-sm lid-rescan-btn" type="button" ${br.scanning ? 'disabled' : ''}>
+          ${br.scanning ? 'Scanning...' : 'Scan again'}
+        </button>
+      </div>`;
+    document.getElementById('emptyRescanBtn')?.addEventListener('click', () => runBluetoothScan());
+    return;
+  }
+
+  const caseImg = './assets/nord-buds-2-case-white-closed.png';
   els.scanDeviceList.innerHTML = list
     .map((d) => {
-      const isTarget = d.isTarget || /oneplus|nord/i.test(d.name || '');
       const isActive = br.connected && br.mac && d.mac && br.mac.toUpperCase() === d.mac.toUpperCase();
       const isConnectingThis = !!(br.connectingMac && d.mac && br.connectingMac.toUpperCase() === d.mac.toUpperCase());
       const status = isActive
@@ -883,16 +931,13 @@ function renderScanDevices() {
             ? '● Connected in Windows'
             : d.paired
               ? 'Paired'
-              : 'Nearby · Tap to pair';
+              : 'Ready to pair';
       const btnText = isActive ? 'Open' : isConnectingThis ? 'Connecting...' : d.paired ? 'Connect' : 'Pair & Connect';
-      const media = isTarget
-        ? `<img class="scan-thumb" src="${caseImg}" alt="${escapeHtml(d.name)}" />`
-        : `<div class="scan-device-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5" /></svg></div>`;
       return `
-        <div class="hm-card scan-device-card ${isTarget ? 'is-target' : ''}">
-          ${media}
+        <div class="hm-card scan-device-card is-target">
+          <img class="scan-thumb" src="${caseImg}" alt="${escapeHtml(d.name)}" />
           <div class="scan-device-info">
-            <span class="scan-device-name">${escapeHtml(d.name || 'Bluetooth Device')}</span>
+            <span class="scan-device-name">${escapeHtml(d.name || 'OnePlus Nord Buds 2')}</span>
             <span class="scan-device-hint ${isActive || d.connected ? 'is-connected' : ''}">${escapeHtml(status)} · ${escapeHtml(d.mac)}</span>
           </div>
           <button class="scan-connect-btn ${isActive ? 'is-connected' : ''}" type="button" data-connect-mac="${escapeHtml(d.mac)}" ${isConnectingThis ? 'disabled' : ''}>${btnText}</button>
@@ -941,7 +986,8 @@ async function runBluetoothScan() {
     const data = await res.json();
     if (typeof data.btRadioOn === 'boolean') state.bridge.btRadioOn = data.btRadioOn;
     if (data.turnedOn) showToast('PC Bluetooth turned ON automatically');
-    if (Array.isArray(data.devices)) state.bridge.scannedDevices = data.devices;
+    if (Array.isArray(data.devices)) state.bridge.scannedDevices = data.devices.filter((d) => isOnePlusBudsName(d.name));
+    state.bridge.hasScanned = true;
     if (!data.ok) showToast(data.error || 'Bluetooth scan failed');
   } catch {
     showToast('Bridge unreachable');

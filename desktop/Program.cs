@@ -269,7 +269,10 @@ if ($res -ne 'Allowed') {{ exit 3 }}
             {
                 string mac = FormatMac(di.Address);
                 string name = string.IsNullOrWhiteSpace(di.szName) ? mac : di.szName.Trim();
-                bool isTarget = name.Contains("OnePlus", StringComparison.OrdinalIgnoreCase) || name.Contains("Nord", StringComparison.OrdinalIgnoreCase);
+                bool isTarget =
+                    (name.Contains("OnePlus", StringComparison.OrdinalIgnoreCase) && name.Contains("Buds", StringComparison.OrdinalIgnoreCase)) ||
+                    name.Contains("Nord Buds", StringComparison.OrdinalIgnoreCase);
+                if (!isTarget) continue;
                 byMac[mac] = new DeviceDto(name, mac, di.fConnected != 0, di.fAuthenticated != 0 || di.fRemembered != 0, isTarget);
             }
             while (BluetoothFindNextDevice(hFind, ref di));

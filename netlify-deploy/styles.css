@@ -318,6 +318,132 @@ body.theme-onboarding {
   box-shadow: 0 0 0 1.5px rgba(0, 115, 255, 0.22);
 }
 
+/* Animated "No buds found — open the lid" empty state */
+.lid-empty-card {
+  padding: 28px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.lid-anim-stage {
+  position: relative;
+  width: 210px;
+  height: 152px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+}
+
+.lid-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.lid-img-closed {
+  animation: lidClosedFade 2.8s ease-in-out infinite;
+}
+
+.lid-img-open {
+  animation: lidOpenReveal 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes lidClosedFade {
+  0%, 24% { opacity: 1; transform: translateY(6px) scale(0.96); }
+  40%, 82% { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  94%, 100% { opacity: 1; transform: translateY(6px) scale(0.96); }
+}
+
+@keyframes lidOpenReveal {
+  0%, 22% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  42%, 80% { opacity: 1; transform: translateY(0) scale(1); }
+  94%, 100% { opacity: 0; transform: translateY(8px) scale(0.94); }
+}
+
+.lid-lift-arrow {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  color: var(--blue);
+  transform: translateX(-50%);
+  animation: lidLiftArrow 2.8s ease-in-out infinite;
+}
+
+@keyframes lidLiftArrow {
+  0%, 10% { opacity: 0; transform: translate(-50%, 12px); }
+  28% { opacity: 1; transform: translate(-50%, -2px); }
+  44% { opacity: 0; transform: translate(-50%, -14px); }
+  100% { opacity: 0; transform: translate(-50%, 12px); }
+}
+
+.lid-pairing-led {
+  position: absolute;
+  left: 48.2%;
+  top: 78%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.9), 0 0 18px rgba(255, 255, 255, 0.95);
+  animation: lidLedBlink 1.1s ease-in-out infinite;
+}
+
+@keyframes lidLedBlink {
+  0%, 100% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.8); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+}
+
+.lid-empty-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+
+.lid-empty-sub {
+  margin: -4px 0 2px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-sub);
+  max-width: 340px;
+}
+
+.lid-reset-note {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  max-width: 360px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(0, 115, 255, 0.06);
+  border: 1px solid rgba(0, 115, 255, 0.14);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: #334155;
+}
+
+.lid-reset-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--blue);
+}
+
+.lid-rescan-btn {
+  margin-top: 4px;
+  min-width: 132px;
+}
+
 .radar-spinner {
   width: 22px;
   height: 22px;
