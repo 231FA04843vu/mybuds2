@@ -457,6 +457,461 @@
         max-height: 170px;
       }
 
+      /* Card 1: Animated Real-Time Case State */
+      .demo-case-stage {
+        position: relative;
+        width: min(100%, 310px);
+        aspect-ratio: 420 / 290;
+      }
+
+      .demo-case-stage img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        object-fit: contain;
+        opacity: 0;
+        transform: scale(0.985);
+        transition: opacity 420ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .demo-case-stage img.is-active {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .demo-led {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 4;
+      }
+
+      .demo-led.open-pos {
+        left: 47.96%;
+        top: 83.68%;
+        background: radial-gradient(circle at 40% 38%, #bbf7d0 0%, #22c55e 48%, #16a34a 100%);
+        box-shadow: 0 0 6px 2px rgba(34, 197, 94, 0.8), 0 0 14px 4px rgba(34, 197, 94, 0.35);
+      }
+
+      .demo-led.closed-pos {
+        left: 51.91%;
+        top: 78.35%;
+        width: 10px;
+        height: 10px;
+        transition: background 320ms ease, box-shadow 320ms ease;
+      }
+
+      .demo-led.closed-pos::after {
+        content: '';
+        position: absolute;
+        inset: -5px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        opacity: 0;
+        animation: ledRipple 1.6s ease-out infinite;
+      }
+
+      .demo-led.is-green {
+        color: #22c55e;
+        background: radial-gradient(circle at 40% 38%, #dcfce7 0%, #22c55e 48%, #16a34a 100%);
+        box-shadow: 0 0 8px 3px rgba(34, 197, 94, 0.85), 0 0 20px 6px rgba(34, 197, 94, 0.42);
+        animation: ledBlink 1.6s ease-in-out infinite;
+      }
+
+      .demo-led.is-orange {
+        color: #f97316;
+        background: radial-gradient(circle at 40% 38%, #ffedd5 0%, #f97316 48%, #ea580c 100%);
+        box-shadow: 0 0 8px 3px rgba(249, 115, 22, 0.85), 0 0 20px 6px rgba(249, 115, 22, 0.42);
+        animation: ledBlink 1.2s ease-in-out infinite;
+      }
+
+      @keyframes ledBlink {
+        0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+        50% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.92); }
+      }
+
+      @keyframes ledRipple {
+        0% { transform: scale(0.7); opacity: 0.85; }
+        100% { transform: scale(2.2); opacity: 0; }
+      }
+
+      .demo-case-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+      }
+
+      .demo-status-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .demo-state-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        color: var(--ink-sub);
+        transition: background 260ms ease, color 260ms ease, border-color 260ms ease;
+      }
+
+      .demo-state-pill .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #22c55e;
+        transition: background 260ms ease;
+      }
+
+      .demo-state-pill.is-online {
+        background: #f0fdf4;
+        border-color: rgba(22, 163, 74, 0.22);
+        color: #15803d;
+      }
+
+      .demo-state-pill.is-offline {
+        background: #fff7ed;
+        border-color: rgba(234, 88, 12, 0.24);
+        color: #c2410c;
+      }
+
+      .demo-state-pill.is-offline .dot {
+        background: #f97316;
+      }
+
+      .demo-step-dots {
+        display: inline-flex;
+        gap: 5px;
+      }
+
+      .demo-step-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, 0.14);
+        transition: background 240ms ease, width 240ms ease;
+      }
+
+      .demo-step-dots span.is-active {
+        width: 16px;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+
+      /* Card 2: Closed Case with Blinking LED */
+      .demo-closed-wrap {
+        position: relative;
+        width: min(100%, 270px);
+        aspect-ratio: 470 / 284;
+      }
+
+      .demo-closed-wrap img {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        object-fit: contain;
+      }
+
+      /* Card 3: Individual Earbud Precision */
+      .demo-buds-wrap {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: clamp(28px, 5vw, 56px);
+        width: 100%;
+      }
+
+      .demo-bud-unit {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .demo-bud-fig {
+        position: relative;
+        width: 112px;
+        aspect-ratio: 132 / 175;
+      }
+
+      .demo-bud-fig img {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        object-fit: contain;
+      }
+
+      .demo-disc {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, 0.88);
+        color: #fff;
+        font-family: var(--font-display);
+        font-size: 11.5px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        transform: translate(-50%, -50%);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      }
+
+      .demo-disc.left { left: 55.47%; top: 28.51%; }
+      .demo-disc.right { left: 44.53%; top: 28.51%; }
+
+      .demo-disc.pulse::after {
+        content: '';
+        position: absolute;
+        inset: -3px;
+        border-radius: 50%;
+        border: 2px solid rgba(0, 102, 255, 0.55);
+        animation: touchRipple 2.4s ease-out infinite;
+      }
+
+      @keyframes touchRipple {
+        0% { transform: scale(0.85); opacity: 0.9; }
+        80%, 100% { transform: scale(1.75); opacity: 0; }
+      }
+
+      .demo-bolt {
+        position: absolute;
+        left: 44.53%;
+        top: 66%;
+        transform: translate(-50%, -50%);
+        color: #16a34a;
+        filter: drop-shadow(0 0 6px rgba(22, 163, 74, 0.55));
+        animation: boltPulse 1.3s ease-in-out infinite;
+      }
+
+      @keyframes boltPulse {
+        0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        50% { transform: translate(-50%, -50%) scale(1.18); opacity: 0.7; }
+      }
+
+      .demo-bat-readout {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .demo-bat-pct {
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1;
+      }
+
+      .demo-bat-pct.charging {
+        color: #15803d;
+      }
+
+      .demo-bat-track {
+        width: 58px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+      }
+
+      .demo-bat-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: #0f172a;
+      }
+
+      .demo-bat-fill.charging {
+        background: linear-gradient(90deg, #16a34a 0%, #4ade80 50%, #16a34a 100%);
+        background-size: 200% 100%;
+        animation: chargeShimmer 1.8s linear infinite;
+      }
+
+      @keyframes chargeShimmer {
+        0% { background-position: 100% 0; }
+        100% { background-position: -100% 0; }
+      }
+
+      /* Card 4: Animated Scaling Windows App Frame */
+      .demo-win-stage {
+        position: relative;
+        width: 100%;
+        height: 215px;
+        display: grid;
+        place-items: center;
+      }
+
+      .demo-win-frame {
+        width: 100%;
+        max-width: 390px;
+        height: 192px;
+        background: #f4f6f9;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        border-radius: 14px;
+        box-shadow: 0 18px 36px rgba(15, 23, 42, 0.1);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        animation: winScaleDemo 5.2s ease-in-out infinite;
+      }
+
+      @keyframes winScaleDemo {
+        0%, 16% { width: 66%; transform: scale(0.96); }
+        42%, 66% { width: 100%; transform: scale(1); }
+        92%, 100% { width: 66%; transform: scale(0.96); }
+      }
+
+      .demo-win-bar {
+        height: 22px;
+        background: #ffffff;
+        border-bottom: 1px solid var(--line);
+        padding: 0 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 9px;
+        font-weight: 600;
+        color: var(--ink-sub);
+        flex-shrink: 0;
+      }
+
+      .demo-win-dots {
+        display: inline-flex;
+        gap: 5px;
+      }
+
+      .demo-win-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #cbd5e1;
+      }
+
+      .demo-win-body {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 22% minmax(0, 1fr);
+        min-height: 0;
+      }
+
+      .demo-win-sb {
+        background: #ffffff;
+        border-right: 1px solid var(--line);
+        padding: 8px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .demo-win-sb-item {
+        height: 8px;
+        border-radius: 4px;
+        background: #e2e8f0;
+      }
+
+      .demo-win-sb-item.active {
+        background: #dbeafe;
+      }
+
+      .demo-win-main {
+        padding: 10px;
+        display: grid;
+        grid-template-columns: 1.35fr 0.9fr;
+        gap: 8px;
+        align-items: center;
+        min-width: 0;
+      }
+
+      .demo-win-hero {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        height: 100%;
+        padding: 8px;
+        display: grid;
+        grid-template-columns: 1fr 1.5fr 1fr;
+        gap: 4px;
+        align-items: center;
+      }
+
+      .demo-win-hero img {
+        width: 100%;
+        height: auto;
+        max-height: 76px;
+        object-fit: contain;
+        filter: none;
+      }
+
+      .demo-win-side {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        height: 100%;
+        justify-content: center;
+      }
+
+      .demo-win-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        height: 30%;
+        padding: 0 7px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .demo-win-pill {
+        width: 48%;
+        height: 5px;
+        border-radius: 99px;
+        background: #e2e8f0;
+      }
+
+      .demo-win-toggle {
+        width: 18px;
+        height: 10px;
+        border-radius: 99px;
+        background: var(--accent);
+      }
+
+      .demo-win-size-label {
+        position: absolute;
+        bottom: 0;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hero-img,
+        .demo-led.is-green,
+        .demo-led.is-orange,
+        .demo-led.closed-pos::after,
+        .demo-disc.pulse::after,
+        .demo-bolt,
+        .demo-bat-fill.charging,
+        .demo-win-frame {
+          animation: none !important;
+        }
+      }
+
       .show-card-meta h3 {
         margin: 0 0 6px;
         font-family: var(--font-display);
@@ -975,45 +1430,131 @@
           </div>
 
           <div class="showcase-grid">
+            <!-- 1. Real-Time Case State (Live animated bud-in/out cycle) -->
             <article class="show-card span-7">
               <div class="show-visual">
-                <img src="./assets/nord-buds-2-case-white-open.png?v=t1" alt="Open charging case with both earbuds" />
+                <div class="demo-case-col">
+                  <div class="demo-case-stage" id="demoCaseStage">
+                    <img class="is-active" data-label="Both buds in case" src="./assets/nord-buds-2-case-white-open.png?v=t1" alt="Both earbuds inside case" />
+                    <img data-label="Right bud out" src="./assets/nord-buds-2-case-white-left-only.png?v=t1" alt="Only left earbud in case" />
+                    <img data-label="Left bud out" src="./assets/nord-buds-2-case-white-right-only.png?v=t1" alt="Only right earbud in case" />
+                    <img data-label="Both buds out" src="./assets/nord-buds-2-case-white-empty.png?v=t1" alt="Empty open charging case" />
+                    <span class="demo-led open-pos" aria-hidden="true"></span>
+                  </div>
+                  <div class="demo-status-row">
+                    <span id="demoCasePill" class="demo-state-pill">
+                      <span class="dot"></span>
+                      <span id="demoCaseLabel">Both buds in case</span>
+                    </span>
+                    <div id="demoCaseDots" class="demo-step-dots" aria-hidden="true">
+                      <span class="is-active"></span>
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="show-card-meta">
                 <h3>Real-Time Case State</h3>
-                <p>See which earbud is seated inside the case or in your ear at a single glance.</p>
+                <p>Instantly mirrors which earbud is seated in the case or worn in your ear.</p>
               </div>
             </article>
 
+            <!-- 2. Live Status Indicator (Blinking LED green/orange) -->
             <article class="show-card span-5">
               <div class="show-visual">
-                <img src="./assets/nord-buds-2-case-white-closed.png?v=t1" alt="Closed charging case" />
+                <div class="demo-case-col">
+                  <div class="demo-closed-wrap">
+                    <img src="./assets/nord-buds-2-case-white-closed.png?v=t1" alt="Closed charging case with live LED status" />
+                    <span id="demoStatusLed" class="demo-led closed-pos is-green" aria-hidden="true"></span>
+                  </div>
+                  <span id="demoStatusPill" class="demo-state-pill is-online">
+                    <span class="dot"></span>
+                    <span id="demoStatusLabel">Connected</span>
+                  </span>
+                </div>
               </div>
               <div class="show-card-meta">
                 <h3>Live Status Indicator</h3>
-                <p>Mirroring LED feedback shows instant connection state without clutter.</p>
+                <p>Real blinking LED feedback glows green when connected and orange when offline.</p>
               </div>
             </article>
 
+            <!-- 3. Individual Earbud Precision (L/R discs, charging pulse, battery bars) -->
             <article class="show-card span-6">
-              <div class="show-visual buds-pair">
-                <img src="./assets/nord-buds-2-bud-left-real.png" alt="Left earbud" />
-                <img src="./assets/nord-buds-2-bud-right-real.png" alt="Right earbud" />
+              <div class="show-visual">
+                <div class="demo-buds-wrap">
+                  <div class="demo-bud-unit">
+                    <div class="demo-bud-fig">
+                      <img src="./assets/nord-buds-2-bud-left-real.png" alt="Left earbud" />
+                      <span class="demo-disc left pulse">L</span>
+                    </div>
+                    <div class="demo-bat-readout">
+                      <span class="demo-bat-pct">94%</span>
+                      <div class="demo-bat-track"><div class="demo-bat-fill" style="width: 94%;"></div></div>
+                    </div>
+                  </div>
+
+                  <div class="demo-bud-unit">
+                    <div class="demo-bud-fig">
+                      <img src="./assets/nord-buds-2-bud-right-real.png" alt="Right earbud charging" />
+                      <span class="demo-disc right">R</span>
+                      <span class="demo-bolt" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                          <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" />
+                        </svg>
+                      </span>
+                    </div>
+                    <div class="demo-bat-readout">
+                      <span class="demo-bat-pct charging">78%</span>
+                      <div class="demo-bat-track"><div class="demo-bat-fill charging" style="width: 78%;"></div></div>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="show-card-meta">
                 <h3>Individual Earbud Precision</h3>
-                <p>Separate Left and Right battery readings, charging badges, and touch assignments.</p>
+                <p>Separate Left and Right battery levels, live charging pulse, and touch controls.</p>
               </div>
             </article>
 
+            <!-- 4. Built for Windows Desktop (Animated resizing window with zero scrollbars) -->
             <article class="show-card span-6">
               <div class="show-visual">
-                <img src="./assets/nord-buds-2-case-gray.png?v=t1" alt="Thunder Gray finish" />
-                <img src="./assets/nord-buds-2-case-white-open.png?v=t1" alt="Lightning White finish" />
+                <div class="demo-win-stage">
+                  <div class="demo-win-frame" aria-hidden="true">
+                    <div class="demo-win-bar">
+                      <span>MyBuds2</span>
+                      <span class="demo-win-dots"><span></span><span></span><span></span></span>
+                    </div>
+                    <div class="demo-win-body">
+                      <div class="demo-win-sb">
+                        <div class="demo-win-sb-item active"></div>
+                        <div class="demo-win-sb-item"></div>
+                        <div class="demo-win-sb-item"></div>
+                        <div class="demo-win-sb-item"></div>
+                      </div>
+                      <div class="demo-win-main">
+                        <div class="demo-win-hero">
+                          <img src="./assets/nord-buds-2-bud-left-real.png" alt="" />
+                          <img src="./assets/nord-buds-2-case-white-open.png?v=t1" alt="" />
+                          <img src="./assets/nord-buds-2-bud-right-real.png" alt="" />
+                        </div>
+                        <div class="demo-win-side">
+                          <div class="demo-win-card"><span class="demo-win-pill"></span><span class="demo-win-toggle"></span></div>
+                          <div class="demo-win-card"><span class="demo-win-pill" style="width: 68%;"></span></div>
+                          <div class="demo-win-card"><span class="demo-win-pill" style="width: 56%;"></span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <span id="demoWinLabel" class="demo-win-size-label">Compact ↔ Full Screen · 0 Scrollbars</span>
+                </div>
               </div>
               <div class="show-card-meta">
                 <h3>Built for Windows Desktop</h3>
-                <p>Automatic window scaling from compact view to full screen with zero scrollbars.</p>
+                <p>Automatic zoom scaling keeps the full layout intact from compact view to full screen.</p>
               </div>
             </article>
           </div>
@@ -1231,6 +1772,36 @@
     </footer>
 
     <script>
+      // Live showcase animations (Real-Time Case State + Blinking Status LED)
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const caseImgs = Array.from(document.querySelectorAll('#demoCaseStage img'));
+      const caseDots = Array.from(document.querySelectorAll('#demoCaseDots span'));
+      const caseLabel = document.getElementById('demoCaseLabel');
+      if (caseImgs.length > 0 && !reduceMotion) {
+        let caseIdx = 0;
+        setInterval(() => {
+          caseIdx = (caseIdx + 1) % caseImgs.length;
+          caseImgs.forEach((img, i) => img.classList.toggle('is-active', i === caseIdx));
+          caseDots.forEach((dot, i) => dot.classList.toggle('is-active', i === caseIdx));
+          if (caseLabel) caseLabel.textContent = caseImgs[caseIdx].dataset.label || '';
+        }, 2200);
+      }
+
+      const statusLed = document.getElementById('demoStatusLed');
+      const statusPill = document.getElementById('demoStatusPill');
+      const statusLabel = document.getElementById('demoStatusLabel');
+      if (statusLed && statusPill && statusLabel && !reduceMotion) {
+        let online = true;
+        setInterval(() => {
+          online = !online;
+          statusLed.classList.toggle('is-green', online);
+          statusLed.classList.toggle('is-orange', !online);
+          statusPill.classList.toggle('is-online', online);
+          statusPill.classList.toggle('is-offline', !online);
+          statusLabel.textContent = online ? 'Connected' : 'Disconnected';
+        }, 2800);
+      }
+
       const copyBtn = document.getElementById('copyUpiBtn');
       const upiText = document.getElementById('upiIdText');
       if (copyBtn && upiText) {
