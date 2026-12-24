@@ -333,18 +333,38 @@ sealed class RfcommManager
     {
         while (true)
         {
-            await Task.Delay(_quietFailCount > 2 ? 4000 : 2200);
-            if (Connected || _connecting || _manualDisconnect) continue;
+            await Task.Delay(Connected ? 1500 : (_quietFailCount > 2 ? 3000 : 1200));
+            if (_connecting) continue;
             try
             {
-                var devices = NativeBt.ListPairedDevices();
+                bool radioOn = NativeBt.IsRadioOn();
+                var devices = radioOn ? NativeBt.ListPairedDevices() : new List<DeviceDto>();
                 var buds = devices.FirstOrDefault(d => d.connected && d.isTarget);
+
+                // If Windows dropped the Bluetooth link or Bluetooth turned OFF, IMMEDIATELY release the old RFCOMM socket!
+                if (Connected)
+                {
+                    if (!radioOn || buds == null)
+                    {
+                        AddLog("info", "Bluetooth link closed — releasing RFCOMM socket cleanly.");
+                        _quietFailCount = 0;
+                        Reconnecting = false;
+                        DisconnectInternal(closeSocket: true);
+                    }
+                    continue;
+                }
+
+                if (_manualDisconnect) continue;
                 if (buds != null)
                 {
                     Reconnecting = true;
                     ConnectInternal(buds.mac, quiet: _quietFailCount > 0);
                 }
-                else Reconnecting = false;
+                else
+                {
+                    _quietFailCount = 0;
+                    Reconnecting = false;
+                }
             }
             catch { }
         }
@@ -485,6 +505,7 @@ sealed class RfcommManager
 
     private void OnConnected(IntPtr sock, DeviceDto target, string uuid, int? ch, string label)
     {
+        while (_rxHex.TryDequeue(out _)) { }
         lock (_lock)
         {
             _sock = sock;
@@ -519,7 +540,11 @@ sealed class RfcommManager
     {
         IntPtr sock;
         lock (_lock) { if (!Connected || _sock == NativeBt.INVALID_SOCKET) return false; sock = _sock; }
-        if (NativeBt.send(sock, bytes, bytes.Length, 0) <= 0) return false;
+        if (NativeBt.send(sock, bytes, bytes.Length, 0) <= 0)
+        {
+            DisconnectInternal(closeSocket: true);
+            return false;
+        }
         AddLog("tx", $"[{label}] {string.Join(" ", bytes.Select(b => b.ToString("X2")))}");
         return true;
     }
@@ -549,7 +574,11 @@ sealed class RfcommManager
         if (cleaned.Length == 0 || cleaned.Length % 2 != 0) return false;
         var bytes = new byte[cleaned.Length / 2];
         for (int i = 0; i < bytes.Length; i++) bytes[i] = Convert.ToByte(cleaned.Substring(i * 2, 2), 16);
-        if (NativeBt.send(sock, bytes, bytes.Length, 0) <= 0) return false;
+        if (NativeBt.send(sock, bytes, bytes.Length, 0) <= 0)
+        {
+            DisconnectInternal(closeSocket: true);
+            return false;
+        }
         AddLog("tx", $"{(string.IsNullOrWhiteSpace(label) ? "" : $"[{label}] ")}{string.Join(" ", bytes.Select(b => b.ToString("X2")))}");
         return true;
     }
@@ -575,12 +604,14 @@ sealed class RfcommManager
             ActiveUuid = null;
             ActiveChannel = null;
         }
+        while (_rxHex.TryDequeue(out _)) { }
         try { cts?.Cancel(); } catch { }
         if (closeSocket && toClose != NativeBt.INVALID_SOCKET)
         {
             try { NativeBt.shutdown(toClose, 2); } catch { }
             try { NativeBt.closesocket(toClose); } catch { }
         }
+        while (_rxHex.TryDequeue(out _)) { }
     }
 }
 
@@ -635,6 +666,7 @@ sealed class MyBudsMainForm : Form
             Visible = true
         };
         _tray.DoubleClick += (_, _) => BringToFrontSafe();
+        _tray.BalloonTipClicked += (_, _) => BringToFrontSafe();
 
         // Listen for second-instance activation signal
         _ = Task.Run(() =>
@@ -737,6 +769,7 @@ sealed class MyBudsMainForm : Form
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(6) };
     private string? _pendingInstallerUrl;
     private string? _pendingVersion;
+    private string? _notifiedUpdateVersion;
 
     private static Version GetCurrentVersion()
     {
@@ -771,6 +804,19 @@ sealed class MyBudsMainForm : Form
             {
                 _pendingInstallerUrl = installerUrl;
                 _pendingVersion = normalizedLatest.ToString(3);
+                if (_notifiedUpdateVersion != _pendingVersion && !IsDisposed && IsHandleCreated)
+                {
+                    _notifiedUpdateVersion = _pendingVersion;
+                    var notifyVer = _pendingVersion;
+                    BeginInvoke((Action)(() =>
+                    {
+                        try
+                        {
+                            _tray.ShowBalloonTip(6000, "MyBuds2 Update Available", $"Version v{notifyVer} is ready to install.", ToolTipIcon.Info);
+                        }
+                        catch { }
+                    }));
+                }
             }
             return new
             {

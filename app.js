@@ -2038,7 +2038,7 @@ function applyBridgeStatus(data) {
     if (state.currentView === 'onboarding' || state.currentView === 'scan') {
       navigate('device');
     }
-  } else if (!state.bridge.connected && wasConnected) {
+  } else if (!state.bridge.connected) {
     state.bridge.handshakeSent = false;
     state.battery = { left: null, right: null, case: null };
     state.presence = { left: null, right: null, case: null };
@@ -2047,6 +2047,7 @@ function applyBridgeStatus(data) {
     state.gesturesSynced = false;
     state.lastRxTime = null;
     state.ancMode = null;
+    state.eqConfirmed = false;
   }
 
   renderUI();
