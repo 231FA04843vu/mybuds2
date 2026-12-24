@@ -2624,6 +2624,42 @@ code {
     background: rgba(15, 23, 42, 0.05);
   }
 
+  .sb-updates-row {
+    width: 100%;
+    border: none;
+    background: rgba(22, 163, 74, 0.08);
+    color: #0f172a;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease;
+  }
+
+  .sb-updates-row:hover {
+    background: rgba(22, 163, 74, 0.14);
+  }
+
+  .sb-updates-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sb-updates-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+    flex-shrink: 0;
+  }
+
   .sb-build-label {
     font-weight: 500;
   }

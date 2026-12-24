@@ -2115,7 +2115,21 @@ const updateNotes = document.getElementById('updateNotes');
 const updateNowBtn = document.getElementById('updateNowBtn');
 const updateLaterBtn = document.getElementById('updateLaterBtn');
 const sbCheckUpdateBtn = document.getElementById('sbCheckUpdateBtn');
+const sbUpdatesBtn = document.getElementById('sbUpdatesBtn');
 const sbBuildVersion = document.getElementById('sbBuildVersion');
+let pendingUpdateInfo = null;
+
+function showUpdateBanner(info) {
+  if (!info || !updateBanner || !updateTitle || !updateNotes) return;
+  updateTitle.textContent = `Update available · v${info.latestVersion}`;
+  updateNotes.textContent = info.notes || 'A newer version of MyBuds2 is ready to install.';
+  updateBanner.classList.remove('hidden');
+  if (updateNowBtn) {
+    updateNowBtn.disabled = false;
+    updateNowBtn.textContent = 'Update now';
+  }
+  if (updateLaterBtn) updateLaterBtn.disabled = false;
+}
 
 async function checkForAppUpdate(manual = false) {
   if (!state.bridge.available) return;
@@ -2126,16 +2140,16 @@ async function checkForAppUpdate(manual = false) {
     if (data.currentVersion && sbBuildVersion) {
       sbBuildVersion.textContent = `v${data.currentVersion}`;
     }
-    if (data.available && updateBanner && updateTitle && updateNotes) {
-      updateTitle.textContent = `Update available · v${data.latestVersion}`;
-      updateNotes.textContent = data.notes || 'A newer version of MyBuds2 is ready to install.';
-      updateBanner.classList.remove('hidden');
-      if (updateNowBtn) {
-        updateNowBtn.disabled = false;
-        updateNowBtn.textContent = 'Update now';
+    if (data.available) {
+      pendingUpdateInfo = data;
+      sbUpdatesBtn?.classList.remove('hidden');
+      showUpdateBanner(data);
+    } else {
+      pendingUpdateInfo = null;
+      sbUpdatesBtn?.classList.add('hidden');
+      if (manual) {
+        showToast(data.offline ? 'Offline — working with Bluetooth only' : `Up to date (v${data.currentVersion || '1.0.71'})`);
       }
-    } else if (manual) {
-      showToast(data.offline ? 'Offline — working with Bluetooth only' : `Up to date (v${data.currentVersion || '1.0.66'})`);
     }
   } catch {
     if (manual) showToast('Offline — working with Bluetooth only');
@@ -2144,6 +2158,17 @@ async function checkForAppUpdate(manual = false) {
 
 updateLaterBtn?.addEventListener('click', () => {
   updateBanner?.classList.add('hidden');
+  if (pendingUpdateInfo) {
+    sbUpdatesBtn?.classList.remove('hidden');
+  }
+});
+
+sbUpdatesBtn?.addEventListener('click', () => {
+  if (pendingUpdateInfo) {
+    showUpdateBanner(pendingUpdateInfo);
+  } else {
+    checkForAppUpdate(true);
+  }
 });
 
 updateNowBtn?.addEventListener('click', async () => {

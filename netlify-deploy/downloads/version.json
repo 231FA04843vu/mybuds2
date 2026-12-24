@@ -1,5 +1,5 @@
 {
-  "version": "1.0.70",
+  "version": "1.0.71",
   "installerUrl": "https://mybuds2.netlify.app/downloads/MyBuds2-Setup.exe",
-  "notes": "Fixed false Connected badge (now shows amber Connecting until live sync starts), faster non-blocking RFCOMM reconnect, and clearer hint when lid is closed or HeyMelody holds the link."
+  "notes": "Added sidebar Updates indicator with green dot above Build version when an update is pending."
 }
