@@ -2,6 +2,13 @@
   publish = "netlify-deploy"
 
 [[headers]]
+  for = "/downloads/*.exe"
+  [headers.values]
+    Content-Type = "application/octet-stream"
+    Content-Disposition = "attachment; filename=\"MyBuds2-Setup.exe\""
+    Cache-Control = "public, max-age=300"
+
+[[headers]]
   for = "/downloads/*.zip"
   [headers.values]
     Content-Type = "application/zip"
