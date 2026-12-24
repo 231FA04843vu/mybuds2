@@ -1008,7 +1008,6 @@ sealed class MyBudsMainForm : Form
         ".jpg" or ".jpeg" => "image/jpeg",
         ".ico" => "image/x-icon",
         ".webp" => "image/webp",
-        ".webmanifest" => "application/manifest+json",
         ".json" => "application/json; charset=utf-8",
         _ => "application/octet-stream"
     };

@@ -1,43 +1,22 @@
-# Nord Buds 2 — Web Bluetooth Control App
+# MyBuds2
 
-A lightweight, HeyMelody-style **Web Bluetooth PWA** designed for your **iPhone 17** — no Mac, no `.ipa` signing, no Apple ID password in Windows tools, and no 7-day re-signing.
+Windows desktop companion app and download website for **OnePlus Nord Buds 2**.
 
-## Files
-- `index.html` — Mobile-first 3-tab UI (`Controls`, `BLE Lab`, `iPhone Setup`)
-- `styles.css` — Dark glass theme with iPhone safe-area inset support
-- `protocol.js` — OnePlus OPOv1 BLE UUIDs (`0000079a-...`), handshake (`HELLO` + `REGISTER`), ANC/EQ/BassWave/Game Mode/Battery packet builders & parser
-- `ble.js` — Web Bluetooth client (`writeValueWithoutResponse`, notifications, full GATT service scanner, environment detector)
-- `app.js` — UI state, Demo Mode, raw hex debugger, live TX/RX log
-- `manifest.webmanifest`, `icon.svg`, `sw.js` — PWA metadata, icon, and offline cache
+- **Website:** https://mybuds2.netlify.app (app details, live UI preview, and `MyBuds2-Setup.exe` download)
+- **Desktop app:** Offline native Windows app (`.NET 8` WinForms + WebView2) communicating directly over Classic Bluetooth RFCOMM
 
-## Host on GitHub Pages (HTTPS)
-1. Push this repo to GitHub (`main` branch).
-2. In your GitHub repo go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. The included workflow `.github/workflows/deploy-pages.yml` automatically deploys this folder to:
-   `https://<your-username>.github.io/<repo-name>/`
+## Structure
+- `desktop/` — Native Windows app (`MyBuds2.csproj`, `Program.cs`)
+- `installer/MyBuds2.iss` — Inno Setup installer script (`release/MyBuds2-Setup.exe`)
+- `index.html`, `app.js`, `styles.css`, `protocol.js`, `assets/` — Shared app UI & OnePlus Nord Buds 2 assets
+- `netlify-deploy/` — Production website (`index.html` landing/download page, `app.html` UI preview, `downloads/MyBuds2-Setup.exe`, `downloads/version.json`)
 
-## Use as a Home Screen Icon on iPhone 17
-Because **iOS Safari blocks Web Bluetooth**, use **Bluefy** (free on the App Store):
-1. Install **Bluefy** on your iPhone 17.
-2. Pair your **OnePlus Nord Buds 2** in iPhone **Settings → Bluetooth**.
-3. Open **Shortcuts → + → Add Action → Open URL**.
-4. Enter:
-   ```
-   bluefy://open?url=https://<your-username>.github.io/<repo-name>/
-   ```
-5. Tap the shortcut title → **Add to Home Screen** → name it **Nord Buds 2** and choose an icon.
-
-## Local Preview on Windows (Chrome/Edge)
+## Build & Package (Windows)
 ```powershell
-npx --yes serve .
+dotnet publish desktop\MyBuds2.csproj -c Release -o release\MyBuds2
+Remove-Item release\MyBuds2\www -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Path release\MyBuds2\www\assets -Force | Out-Null
+Copy-Item index.html,app.js,styles.css,protocol.js release\MyBuds2\www\ -Force
+Copy-Item assets\* release\MyBuds2\www\assets\ -Force
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\MyBuds2.iss
 ```
-Or with Python:
-```powershell
-python -m http.server 8080
-```
-Open `http://localhost:8080` in Chrome or Edge.
-
-## Verifying Your Nord Buds 2 Firmware
-1. Open the **BLE Lab** tab and tap **Connect Buds** (or **Connect (Filtered)**).
-2. Check **Discovered GATT Services** for `0000079a-d102-11e1-9b23-00025b00a5a5`.
-3. If a command doesn't behave as expected on your firmware, tap **Copy** in **Live Packet Log** and inspect/tune the packet bytes in `protocol.js`.

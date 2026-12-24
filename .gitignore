@@ -3,12 +3,9 @@
 .netlify/
 
 # .NET build intermediates
-bridge/bin/
-bridge/obj/
 desktop/bin/
 desktop/obj/
 release/MyBuds2/
-release/MyBuds2-Windows/
 *.pdb
 *.user
 *.suo

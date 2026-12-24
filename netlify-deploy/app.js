@@ -1,8 +1,4 @@
-import { NordBudsBleClient, detectEnvironment } from './ble.js';
 import {
-  OPO_SERVICE_UUID,
-  HELLO_PACKET,
-  REGISTER_PACKET,
   bytesToHex,
   buildAncModePacket,
   buildBassWavePacket,
@@ -52,7 +48,6 @@ function emptyGestures() {
 
 const state = {
   currentView: 'onboarding',
-  demoMode: false,
   finish: 'white',
   activeSide: 'left',
   ancMode: null,
@@ -77,14 +72,6 @@ const state = {
     case: null,
   },
   lastRxTime: null,
-  ble: {
-    connected: false,
-    deviceName: null,
-    opoServiceFound: false,
-    handshakeDone: false,
-    hasWriteChar: false,
-    hasNotifyChar: false,
-  },
   bridge: {
     available: false,
     btRadioOn: null,
@@ -101,7 +88,6 @@ const state = {
     channel: null,
     handshakeSent: false,
     lastLogId: 0,
-    lanUrls: [],
     devices: [],
   },
   logs: [],
@@ -147,13 +133,6 @@ const els = {
   eqStateLabel: document.getElementById('eqStateLabel'),
   gameModeToggle: document.getElementById('gameModeToggle'),
 
-  // Env banner
-  envBanner: document.getElementById('envBanner'),
-  envBannerTitle: document.getElementById('envBannerTitle'),
-  envBannerText: document.getElementById('envBannerText'),
-  openInBluefyBtn: document.getElementById('openInBluefyBtn'),
-  envDismissBtn: document.getElementById('envDismissBtn'),
-
   // EQ subpage
   eqBackBtn: document.getElementById('eqBackBtn'),
   bassWaveToggle: document.getElementById('bassWaveToggle'),
@@ -191,22 +170,8 @@ const els = {
   valHoldTap: document.getElementById('valHoldTap'),
   valLongHoldTap: document.getElementById('valLongHoldTap'),
 
-  // About
-  aboutRefreshBatBtn: document.getElementById('aboutRefreshBatBtn'),
-  connPillText: document.getElementById('connPillText'),
-  aboutColorBtn: document.getElementById('aboutColorBtn'),
-  aboutColorLabel: document.getElementById('aboutColorLabel'),
-  openSetupBtn: document.getElementById('openSetupBtn'),
-
   // Quick menu
   qmDisconnectBtn: document.getElementById('qmDisconnectBtn'),
-
-  // Setup
-  bluefySchemeUrl: document.getElementById('bluefySchemeUrl'),
-  copySchemeBtn: document.getElementById('copySchemeBtn'),
-  setupLaunchBluefy: document.getElementById('setupLaunchBluefy'),
-  lanBridgeUrl: document.getElementById('lanBridgeUrl'),
-  copyLanBtn: document.getElementById('copyLanBtn'),
 
   // Windows PC sidebar & live 3-slot status cards
   sbConnStatus: document.getElementById('sbConnStatus'),
@@ -287,7 +252,7 @@ function navigate(viewId) {
     b.classList.toggle('active', b.dataset.nav === viewId);
   });
 
-  if (viewId === 'controls' && (state.bridge.connected || state.ble.hasWriteChar)) {
+  if (viewId === 'controls' && state.bridge.connected) {
     syncGesturesFromBuds();
   }
 
@@ -309,9 +274,7 @@ Object.values(CASE_STATE_IMAGES).forEach((src) => {
 });
 
 function getCaseStateVisual() {
-  const rfcommLive = state.bridge.connected || state.ble.connected;
-  const isDemo = state.demoMode && !rfcommLive;
-  if (!rfcommLive && !isDemo) {
+  if (!state.bridge.connected) {
     return { isOpen: false, openSrc: CASE_STATE_IMAGES.both, heroSrc: CASE_STATE_IMAGES.closed };
   }
 
@@ -361,49 +324,25 @@ function applyFinish(finish) {
   applyHeroCasePhoto();
   els.singleBudImg.setAttribute('src', budSrc);
   els.scanThumbImg.setAttribute('src', caseSrc);
-  if (els.aboutColorLabel) {
-    els.aboutColorLabel.textContent = state.finish === 'gray' ? 'Thunder Gray' : 'Lightning White';
-  }
-}
-
-function enableDemoMode(navigateHome = true) {
-  if (state.ble.connected) {
-    showToast('Disconnect real earbuds to use Demo mode.');
-    return;
-  }
-  state.demoMode = true;
-  state.battery = {
-    case: { percent: 40, charging: true },
-    left: { percent: 100, charging: false },
-    right: { percent: 98, charging: true },
-  };
-  state.presence = {
-    left: { inCase: false, charging: false, label: 'Out of case' },
-    right: { inCase: true, charging: true, label: 'In case' },
-    case: { open: true, charging: true, label: 'Charging' },
-  };
-  renderUI();
-  if (navigateHome) navigate('device');
 }
 
 function renderBattery() {
   const { left, right, case: kase } = state.battery;
   const pr = state.presence;
-  const rfcommLive = state.bridge.connected || state.ble.connected;
-  const isDemo = state.demoMode && !rfcommLive;
+  const rfcommLive = state.bridge.connected;
 
   // Compact inline header strip (mobile)
-  els.batLeftVal.textContent = (rfcommLive || isDemo) && left?.percent != null ? `${left.percent}` : '—';
-  els.batRightVal.textContent = (rfcommLive || isDemo) && right?.percent != null ? `${right.percent}` : '—';
-  els.batCaseVal.textContent = (rfcommLive || isDemo) && kase?.percent != null ? `${kase.percent}` : '—';
-  els.batCaseBolt.classList.toggle('hidden', !((rfcommLive || isDemo) && (kase?.charging || pr.case?.charging)));
+  els.batLeftVal.textContent = rfcommLive && left?.percent != null ? `${left.percent}` : '—';
+  els.batRightVal.textContent = rfcommLive && right?.percent != null ? `${right.percent}` : '—';
+  els.batCaseVal.textContent = rfcommLive && kase?.percent != null ? `${kase.percent}` : '—';
+  els.batCaseBolt.classList.toggle('hidden', !(rfcommLive && (kase?.charging || pr.case?.charging)));
 
   // Rich 3-slot live status cards — NEVER display stale/cached data as live
   const paintSlot = (slotEl, pctEl, symEl, barEl, chargeEl, pillEl, bat, info, isCase) => {
     if (!slotEl) return;
-    const pct = (rfcommLive || isDemo) && bat?.percent != null ? Math.max(0, Math.min(100, bat.percent)) : null;
+    const pct = rfcommLive && bat?.percent != null ? Math.max(0, Math.min(100, bat.percent)) : null;
     const charging =
-      (rfcommLive || isDemo) &&
+      rfcommLive &&
       !!(bat?.charging || info?.charging || (!isCase && info?.inCase && pct !== null && pct < 100));
 
     pctEl.textContent = pct !== null ? `${pct}` : '—';
@@ -418,7 +357,7 @@ function renderBattery() {
     chargeEl.classList.toggle('hidden', !charging);
 
     slotEl.classList.toggle('charging', charging);
-    slotEl.classList.toggle('in-case', !isCase && (rfcommLive || isDemo) && !!info?.inCase);
+    slotEl.classList.toggle('in-case', !isCase && rfcommLive && !!info?.inCase);
 
     // No "In case" / "Out of case" / "Lid open" / "Lid closed" text pills —
     // the open-case photo visually shows which bud(s) are inside or removed.
@@ -432,7 +371,7 @@ function renderBattery() {
   paintSlot(els.slotRight, els.slotRightPct, els.slotRightSym, els.slotRightBar, els.chargeRightBadge, els.stateRightPill, right, pr.right, false);
   paintSlot(els.slotCase, els.slotCasePct, els.slotCaseSym, els.slotCaseBar, els.chargeCaseBadge, els.stateCasePill, kase, pr.case, true);
 
-  updateCasePhotoLeds(rfcommLive || isDemo);
+  updateCasePhotoLeds(rfcommLive);
   applyHeroCasePhoto();
 }
 
@@ -467,8 +406,6 @@ function renderGestures() {
   els.valLongHoldTap.textContent = g.longHold;
 }
 
-function renderServices() {}
-
 function renderBassWave() {
   const lvl = Math.max(-5, Math.min(5, Math.round(state.bassWave)));
   els.bassWaveToggle.checked = state.bassWaveEnabled;
@@ -479,47 +416,24 @@ function renderBassWave() {
 }
 
 function renderUI() {
-  const { connected: bleConn, deviceName: bleName, opoServiceFound, handshakeDone, hasWriteChar } = state.ble;
   const br = state.bridge;
-  const connected = br.connected || bleConn;
-  const canSend = br.connected || hasWriteChar;
-  const activeMode = false;
+  const connected = br.connected;
 
   // Hide Quick Actions Reconnect button when earbuds are already connected
   if (els.pcReconnectBtn) els.pcReconnectBtn.classList.toggle('hidden', connected);
 
   if (br.connected) {
     els.deviceNameHeading.textContent = br.deviceName || 'OnePlus Nord Buds 2';
-    if (els.connPillText) els.connPillText.textContent = `Connected · RFCOMM${br.channel ? ` CH ${br.channel}` : ''}`;
     els.scanTitle.textContent = 'Connected';
     els.scanSubLabel.textContent = 'Earbuds connected and ready';
     els.scanDeviceHint.textContent = `● Connected · ${br.mac || 'RFCOMM'}`;
     els.scanDeviceHint.classList.add('is-connected');
     els.connectBtn.textContent = 'Open';
     els.connectBtn.classList.add('is-connected');
-  } else if (bleConn) {
-    els.deviceNameHeading.textContent = bleName || 'OnePlus Nord Buds 2';
-    if (els.connPillText) els.connPillText.textContent = opoServiceFound ? 'Connected · OPOv1' : 'Connected (Limited)';
-    els.scanTitle.textContent = 'Connected';
-    els.scanSubLabel.textContent = 'Earbuds connected';
-    els.scanDeviceHint.textContent = '● Connected · Web Bluetooth';
-    els.scanDeviceHint.classList.add('is-connected');
-    els.connectBtn.textContent = 'Open';
-    els.connectBtn.classList.add('is-connected');
-  } else if (activeMode) {
-    els.deviceNameHeading.textContent = 'OnePlus Nord Buds 2';
-    if (els.connPillText) els.connPillText.textContent = 'Demo Mode';
-    els.scanTitle.textContent = 'Connect Bluetooth';
-    els.scanSubLabel.textContent = 'Select a device to connect';
-    els.scanDeviceHint.textContent = 'Bluetooth · Auto-enable & connect';
-    els.scanDeviceHint.classList.remove('is-connected');
-    els.connectBtn.textContent = 'Connect';
-    els.connectBtn.classList.remove('is-connected');
   } else if (br.available) {
     const buds = br.devices.find((d) => isOnePlusBudsName(d.name));
     const winConnected = !!buds?.connected && !br.manualDisconnected;
     els.deviceNameHeading.textContent = 'OnePlus Nord Buds 2';
-    if (els.connPillText) els.connPillText.textContent = winConnected ? 'Connecting…' : br.btRadioOn === false ? 'Bluetooth Off' : 'Disconnected';
     els.scanTitle.textContent = winConnected ? 'Connecting…' : br.scanning ? 'Scanning…' : 'Connect Bluetooth';
     els.scanSubLabel.textContent = winConnected ? 'Waiting for buds' : 'Your OnePlus Buds';
     els.scanDeviceHint.textContent = buds
@@ -532,10 +446,9 @@ function renderUI() {
     els.connectBtn.classList.remove('is-connected');
   } else {
     els.deviceNameHeading.textContent = 'OnePlus Nord Buds 2';
-    if (els.connPillText) els.connPillText.textContent = 'Disconnected';
     els.scanTitle.textContent = 'Connect Bluetooth';
     els.scanSubLabel.textContent = 'Select a device to connect';
-    els.scanDeviceHint.textContent = 'Web Bluetooth · OPOv1';
+    els.scanDeviceHint.textContent = 'Desktop app required for live Bluetooth';
     els.scanDeviceHint.classList.remove('is-connected');
     els.connectBtn.textContent = 'Connect';
     els.connectBtn.classList.remove('is-connected');
@@ -568,11 +481,10 @@ function renderUI() {
   renderScanDevices();
 
   // Sync Windows PC sidebar connection badge & case LED color (Green = connected, Orange = disconnected)
-  const bothInCase = !!(state.presence.left?.inCase && state.presence.right?.inCase);
   if (els.sbConnStatus && els.sbConnText) {
     let cls = 'offline';
     let label = 'Disconnected';
-    if (br.connected || bleConn) {
+    if (br.connected) {
       cls = 'online';
       label = 'Connected';
     } else if (br.available) {
@@ -588,11 +500,6 @@ function renderUI() {
       els.deviceConnBadge.className = `conn-badge ${cls}`;
       els.deviceConnBadgeText.textContent = label;
     }
-  }
-
-  if (els.lanBridgeUrl) {
-    const lan = br.lanUrls?.[0] || location.origin;
-    els.lanBridgeUrl.textContent = lan;
   }
 
   document.querySelectorAll('.noise-btn').forEach((btn) => {
@@ -611,38 +518,6 @@ function renderUI() {
   renderGestures();
 }
 
-const ble = new NordBudsBleClient({
-  onLog: appendLog,
-  onStateChange: (next) => {
-    state.ble = next;
-    if (next.connected && state.demoMode) {
-      state.demoMode = false;
-    }
-    renderUI();
-  },
-  onServicesDiscovered: renderServices,
-  onStandardBattery: (level) => {
-    if (!state.battery.left) {
-      state.battery.left = { percent: level, charging: false };
-      renderBattery();
-    }
-  },
-  onNotification: (parsed) => {
-    if (parsed.type === 'battery') {
-      state.battery = {
-        left: parsed.left ?? state.battery.left,
-        right: parsed.right ?? state.battery.right,
-        case: parsed.case ?? state.battery.case,
-      };
-      renderBattery();
-      showToast('Battery updated');
-    } else if (parsed.type === 'anc' && parsed.mode) {
-      state.ancMode = parsed.mode;
-      renderUI();
-    }
-  },
-});
-
 async function bridgeSendBytes(bytes, label = '') {
   const hex = bytesToHex(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
   const res = await fetch('/api/send', {
@@ -651,16 +526,6 @@ async function bridgeSendBytes(bytes, label = '') {
     body: JSON.stringify({ hex, label }),
   });
   return res.ok;
-}
-
-async function bridgePerformHandshake() {
-  await bridgeSendBytes(HELLO_PACKET, 'HELLO');
-  await new Promise((r) => setTimeout(r, 180));
-  await bridgeSendBytes(REGISTER_PACKET, 'REGISTER');
-  state.bridge.handshakeSent = true;
-  renderUI();
-  await new Promise((r) => setTimeout(r, 180));
-  await bridgeSendBytes(buildBatteryQueryPacket(), 'BAT_QUERY');
 }
 
 async function sendControlPacket(packet, label) {
@@ -676,8 +541,8 @@ async function sendControlPacket(packet, label) {
     }
   }
 
-  // If running with Windows bridge and buds are connected in Windows, auto-try RFCOMM connect once
-  if (state.bridge.available && !state.demoMode) {
+  // If running inside MyBuds2 desktop app and buds are connected in Windows, auto-try RFCOMM connect once
+  if (state.bridge.available) {
     showToast('Reconnecting RFCOMM...');
     try {
       const res = await fetch('/api/connect', {
@@ -698,54 +563,8 @@ async function sendControlPacket(packet, label) {
     }
   }
 
-  if (state.ble.hasWriteChar) {
-    try {
-      await ble.writePacket(packet, { label });
-      return true;
-    } catch (err) {
-      appendLog({ dir: 'warn', message: `${label} failed: ${err.message}` });
-      showToast(err.message);
-      return false;
-    }
-  }
-
-  if (state.demoMode) {
-    appendLog({ dir: 'info', message: `[DEMO] ${label} applied locally.` });
-    return true;
-  }
-
-  showToast('Connect earbuds or tap Demo first.');
+  showToast('Open the MyBuds2 Windows app to control your buds.');
   return false;
-}
-
-function initEnvironment() {
-  const env = detectEnvironment();
-  const pageUrl = location.href.split('#')[0];
-  const bluefyUrl = `bluefy://open?url=${pageUrl}`;
-
-  if (els.openInBluefyBtn) els.openInBluefyBtn.href = bluefyUrl;
-  if (els.setupLaunchBluefy) els.setupLaunchBluefy.href = bluefyUrl;
-  if (els.bluefySchemeUrl) els.bluefySchemeUrl.textContent = bluefyUrl;
-
-  if (!env.hasWebBluetooth) {
-    els.envBanner.classList.remove('hidden');
-    if (env.isIOS && !env.isBluefy) {
-      els.envBannerTitle.textContent = 'Open in Bluefy for Bluetooth';
-      els.envBannerText.textContent =
-        'iPhone Safari and iOS Chrome block Web Bluetooth. Install Bluefy (free on the App Store), then tap below to connect.';
-    } else if (!env.isSecureContext) {
-      els.envBannerTitle.textContent = 'HTTPS required for Bluetooth';
-      els.envBannerText.textContent = 'Serve this app over https:// or localhost to unlock Web Bluetooth.';
-      els.openInBluefyBtn.classList.add('hidden');
-    } else {
-      els.envBannerTitle.textContent = 'Web Bluetooth unavailable';
-      els.envBannerText.textContent = 'Use Chrome/Edge on Windows or Android, or Bluefy on iPhone to connect.';
-    }
-  }
-
-  if ('serviceWorker' in navigator && env.isSecureContext) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
 }
 
 // Navigation wiring
@@ -762,14 +581,14 @@ els.onboardAddBtn.addEventListener('click', () => {
   if (state.bridge.available) runBluetoothScan();
 });
 
-els.scanBackBtn.addEventListener('click', () => navigate(state.ble.connected || state.bridge.connected ? 'device' : 'onboarding'));
+els.scanBackBtn.addEventListener('click', () => navigate(state.bridge.connected ? 'device' : 'onboarding'));
 
 els.deviceAddBtn.addEventListener('click', () => {
   navigate('scan');
   if (state.bridge.available) runBluetoothScan();
 });
 async function syncEqStateFromBuds() {
-  if (!state.bridge.connected && !state.ble.hasWriteChar) return;
+  if (!state.bridge.connected) return;
   try {
     await sendControlPacket(buildEqQueryPacket(), 'EQ_QUERY');
     await new Promise((r) => setTimeout(r, 90));
@@ -782,7 +601,7 @@ async function syncEqStateFromBuds() {
 }
 
 async function syncGesturesFromBuds() {
-  if (!state.bridge.connected && !state.ble.hasWriteChar) return;
+  if (!state.bridge.connected) return;
   try {
     await sendControlPacket(buildGestureQueryPacket(), 'GESTURE_QUERY');
     await new Promise((r) => setTimeout(r, 90));
@@ -795,9 +614,6 @@ els.openEqBtn.addEventListener('click', () => {
   syncEqStateFromBuds();
 });
 els.eqBackBtn.addEventListener('click', () => navigate('device'));
-els.openSetupBtn?.addEventListener('click', () => navigate('device'));
-
-els.envDismissBtn.addEventListener('click', () => els.envBanner.classList.add('hidden'));
 
 // Top-right quick menu on Device screen
 els.moreMenuBtn.addEventListener('click', (e) => {
@@ -825,8 +641,6 @@ els.pcRefreshBatBtn?.addEventListener('click', refreshBatteryAction);
 els.menuFinishBtn.addEventListener('click', () => navigate('features'));
 els.qmDisconnectBtn.addEventListener('click', () => {
   if (state.bridge.connected) fetch('/api/disconnect', { method: 'POST' }).catch(() => {});
-  if (state.ble.connected) ble.disconnect();
-  state.demoMode = false;
   state.bridge.handshakeSent = false;
   state.battery = { left: null, right: null, case: null };
   state.presence = { left: null, right: null, case: null };
@@ -1020,7 +834,7 @@ els.scanRescanBtn?.addEventListener('click', () => runBluetoothScan());
 // Connect / Scan flow (auto-enables PC Bluetooth, wakes device & opens RFCOMM — zero manual Settings!)
 async function startConnect(scanAll = true, mac = null, openScanOnFail = false, clickedBtn = null) {
   // If already connected to requested device (or any when no specific mac), open Device screen
-  if (scanAll && !mac && (state.bridge.connected || state.ble.connected)) {
+  if (scanAll && !mac && state.bridge.connected) {
     navigate('device');
     return;
   }
@@ -1061,14 +875,7 @@ async function startConnect(scanAll = true, mac = null, openScanOnFail = false, 
       return;
     }
 
-    await ble.connect({ scanAll });
-    if (state.ble.hasWriteChar) {
-      await ble.writePacket(buildBatteryQueryPacket(), { label: 'BAT_QUERY' });
-      showToast('Connected to earbuds');
-    } else if (state.ble.connected) {
-      showToast('Connected to earbuds');
-    }
-    navigate('device');
+    showToast('Install MyBuds2 for Windows to connect via Bluetooth.');
   } catch (err) {
     if (err.name !== 'NotFoundError') {
       appendLog({ dir: 'warn', message: `Connect error: ${err.message}` });
@@ -1082,9 +889,6 @@ async function startConnect(scanAll = true, mac = null, openScanOnFail = false, 
 }
 
 els.connectBtn?.addEventListener('click', () => startConnect(true));
-
-// Refresh battery (handled by refreshBatteryAction)
-els.aboutRefreshBatBtn?.addEventListener('click', refreshBatteryAction);
 
 // Noise Control buttons
 document.querySelectorAll('.noise-btn').forEach((btn) => {
@@ -1258,7 +1062,7 @@ function renderCustomEqGraph() {
 function openCustomEqModal() {
   renderCustomEqGraph();
   els.customEqModal?.classList.remove('hidden');
-  if (state.bridge.connected || state.ble.hasWriteChar) {
+  if (state.bridge.connected) {
     sendControlPacket(buildCustomEqQueryPacket(), 'CUSTOM_EQ_QUERY').catch(() => {});
   }
 }
@@ -1898,18 +1702,6 @@ document.querySelectorAll('.gesture-row').forEach((row) => {
   });
 });
 
-async function copyText(text, okMsg) {
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast(okMsg);
-  } catch {
-    showToast('Copy failed — select manually');
-  }
-}
-
-els.copySchemeBtn?.addEventListener('click', () => copyText(els.bluefySchemeUrl?.textContent || '', 'Bluefy URL copied'));
-els.copyLanBtn?.addEventListener('click', () => copyText(els.lanBridgeUrl?.textContent || location.origin, 'Wi-Fi URL copied'));
-
 function handleRxHexChunk(hex, timeStr) {
   try {
     const rawBytes = parseHexInput(hex);
@@ -2007,7 +1799,6 @@ function applyBridgeStatus(data) {
   state.bridge.mac = data.mac || null;
   state.bridge.uuid = data.uuid || null;
   state.bridge.channel = data.channel ?? null;
-  state.bridge.lanUrls = Array.isArray(data.lanUrls) ? data.lanUrls : [];
   state.bridge.devices = Array.isArray(data.devices) ? data.devices : [];
 
   if (Array.isArray(data.logs)) {
@@ -2031,7 +1822,6 @@ function applyBridgeStatus(data) {
 
   if (state.bridge.connected && !wasConnected) {
     state.bridge.manualDisconnected = false;
-    if (state.demoMode) state.demoMode = false;
     state.bridge.handshakeSent = true;
     setTimeout(syncEqStateFromBuds, 550);
     setTimeout(syncGesturesFromBuds, 1100);
@@ -2085,28 +1875,15 @@ function getInitialView() {
   return 'onboarding';
 }
 
-initEnvironment();
 appendLog({ dir: 'info', message: 'Checking Windows RFCOMM bridge...' });
 renderUI();
 navigate(getInitialView());
 
 pollBridgeStatus().then((hasBridge) => {
   if (hasBridge) {
-    els.envBanner.classList.add('hidden');
     bridgePollTimer = setInterval(pollBridgeStatus, 1400);
     setTimeout(() => checkForAppUpdate(false), 2500);
-    return;
   }
-  appendLog({ dir: 'info', message: 'No local RFCOMM bridge detected — using Web Bluetooth / Demo.' });
-  ble.tryAutoReconnect().then((ok) => {
-    if (ok) {
-      if (state.ble.hasWriteChar) {
-        ble.writePacket(buildBatteryQueryPacket(), { label: 'BAT_QUERY' }).catch(() => {});
-      }
-      navigate('device');
-      showToast('Reconnected automatically');
-    }
-  });
 });
 
 // ================= IN-APP AUTO-UPDATER (DESKTOP APP) =================
@@ -2149,7 +1926,7 @@ async function checkForAppUpdate(manual = false) {
       pendingUpdateInfo = null;
       sbUpdatesBtn?.classList.add('hidden');
       if (manual) {
-        showToast(data.offline ? 'Offline — working with Bluetooth only' : `Up to date (v${data.currentVersion || '1.0.71'})`);
+        showToast(data.offline ? 'Offline — working with Bluetooth only' : `Up to date (v${data.currentVersion || '1.0.72'})`);
       }
     }
   } catch {
