@@ -641,9 +641,9 @@ sealed class MyBudsMainForm : Form
         Icon = appIcon;
         BackColor = Color.FromArgb(243, 244, 246);
         StartPosition = FormStartPosition.CenterScreen;
-        Width = 1180;
-        Height = 780;
-        MinimumSize = new Size(900, 640);
+        Width = 1240;
+        Height = 740;
+        MinimumSize = new Size(860, 560);
 
         _webView = new WebView2
         {
@@ -651,6 +651,7 @@ sealed class MyBudsMainForm : Form
             DefaultBackgroundColor = Color.FromArgb(243, 244, 246)
         };
         Controls.Add(_webView);
+        Resize += (_, _) => UpdateZoomFactor();
 
         var menu = new ContextMenuStrip();
         menu.Items.Add("Open MyBuds2", null, (_, _) => BringToFrontSafe());
@@ -730,6 +731,7 @@ sealed class MyBudsMainForm : Form
             };
 
             _webView.CoreWebView2.Navigate(_appUrl);
+            UpdateZoomFactor();
         }
         catch (Exception ex)
         {
@@ -740,6 +742,30 @@ sealed class MyBudsMainForm : Form
                 MessageBoxIcon.Error);
             Close();
         }
+    }
+
+    private void UpdateZoomFactor()
+    {
+        try
+        {
+            if (_webView.CoreWebView2 == null || _webView.ClientSize.Width <= 0 || _webView.ClientSize.Height <= 0)
+                return;
+
+            double dpiScale = Math.Max(1.0, DeviceDpi / 96.0);
+            double logicalW = _webView.ClientSize.Width / dpiScale;
+            double logicalH = _webView.ClientSize.Height / dpiScale;
+
+            // Keep the exact same desktop layout across min & max window sizes with zero scrollbars
+            const double DesignWidth = 1220.0;
+            const double DesignHeight = 700.0;
+            double zoom = Math.Clamp(Math.Min(logicalW / DesignWidth, logicalH / DesignHeight), 0.55, 1.12);
+
+            if (Math.Abs(_webView.ZoomFactor - zoom) > 0.005)
+            {
+                _webView.ZoomFactor = zoom;
+            }
+        }
+        catch { }
     }
 
     private void Cleanup()

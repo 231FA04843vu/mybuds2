@@ -4,271 +4,1256 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MyBuds2 — Windows Companion for OnePlus Nord Buds 2</title>
-    <link rel="icon" type="image/png" href="./assets/mybuds2-logo.png?v=72" />
+    <meta
+      name="description"
+      content="MyBuds2 is a clean, offline Windows companion for OnePlus Nord Buds 2 with live battery sync, Noise Control, Sound Master EQ, BassWave, touch controls, and Game Mode."
+    />
+    <link rel="icon" type="image/png" href="./assets/mybuds2-logo.png?v=73" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
-        --bg: #f4f6f9;
-        --surface: #ffffff;
-        --text: #0f172a;
-        --sub: #475569;
-        --muted: #94a3b8;
-        --blue: #0073ff;
-        --blue-dark: #005ad1;
-        --line: rgba(15, 23, 42, 0.07);
+        --bg: #ffffff;
+        --bg-soft: #f6f8fb;
+        --bg-coffee: #f9f6f1;
+        --bg-footer: #0b1120;
+        --ink: #0f172a;
+        --ink-sub: #475569;
+        --ink-muted: #64748b;
+        --line: rgba(15, 23, 42, 0.08);
+        --line-strong: rgba(15, 23, 42, 0.14);
+        --accent: #0066ff;
+        --accent-hover: #0052d6;
+        --coffee: #b45309;
+        --coffee-soft: rgba(180, 83, 9, 0.08);
+        --font-display: 'Plus Jakarta Sans', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+        --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       }
-      * { box-sizing: border-box; }
-      html, body {
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
         margin: 0;
-        padding: 0;
         background: var(--bg);
-        color: var(--text);
-        font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        font-family: var(--font-body);
         -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        overflow-x: hidden;
       }
-      .wrap {
-        max-width: 1020px;
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1320px;
         margin: 0 auto;
-        padding: 28px 22px 56px;
+        padding: 0 clamp(20px, 4vw, 56px);
       }
-      header {
+
+      /* ================= NAV ================= */
+      .site-nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        height: 70px;
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.84);
+        backdrop-filter: saturate(180%) blur(16px);
+        -webkit-backdrop-filter: saturate(180%) blur(16px);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .nav-inner {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 42px;
+        gap: 24px;
       }
+
       .brand {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 12px;
-        text-decoration: none;
-        color: inherit;
+        gap: 11px;
       }
+
       .brand img {
-        width: 44px;
-        height: 44px;
-        border-radius: 13px;
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
         object-fit: cover;
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
       }
+
       .wordmark {
-        display: flex;
+        font-family: var(--font-display);
+        display: inline-flex;
         align-items: baseline;
-        font-size: 22px;
-        letter-spacing: -0.5px;
+        font-size: 20px;
+        letter-spacing: -0.03em;
       }
-      .wm-my { font-weight: 500; color: #334155; }
-      .wm-buds { font-weight: 800; color: #0f172a; }
+
+      .wm-my {
+        font-weight: 500;
+        color: #334155;
+      }
+
+      .wm-buds {
+        font-weight: 800;
+        color: var(--ink);
+      }
+
       .wm-2 {
-        margin-left: 2px;
-        font-size: 16px;
+        margin-left: 1px;
+        font-size: 14px;
         font-weight: 800;
         font-style: italic;
         transform: translateY(-4px);
-        background: linear-gradient(135deg, #0ea5e9 0%, #0073ff 55%, #6366f1 100%);
+        background: linear-gradient(135deg, #0ea5e9 0%, #0066ff 55%, #4f46e5 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
       }
-      .version-pill {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--sub);
-        background: rgba(15, 23, 42, 0.05);
-        padding: 6px 12px;
-        border-radius: 999px;
-      }
-      .hero {
-        display: grid;
-        grid-template-columns: 1.08fr 0.92fr;
-        gap: 32px;
+
+      .nav-links {
+        display: flex;
         align-items: center;
-        background: var(--surface);
-        border-radius: 28px;
-        padding: 44px 44px 40px;
-        box-shadow: 0 18px 48px rgba(15, 23, 42, 0.06);
+        gap: 30px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink-sub);
+      }
+
+      .nav-links a {
+        transition: color 150ms ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--ink);
+      }
+
+      .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 13.5px;
+        font-weight: 600;
+        transition: transform 150ms ease, background 150ms ease;
+      }
+
+      .nav-cta:hover {
+        background: #1e293b;
+        transform: translateY(-1px);
+      }
+
+      @media (max-width: 760px) {
+        .nav-links {
+          display: none;
+        }
+      }
+
+      /* ================= BUTTONS ================= */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        height: 48px;
+        padding: 0 26px;
+        border-radius: 999px;
+        font-family: var(--font-body);
+        font-size: 14.5px;
+        font-weight: 600;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 12px 28px rgba(0, 102, 255, 0.24);
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 16px 34px rgba(0, 102, 255, 0.3);
+      }
+
+      .btn-outline {
+        background: #fff;
+        color: var(--ink);
+        border-color: var(--line-strong);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-soft);
+        transform: translateY(-1px);
+      }
+
+      /* ================= HERO ================= */
+      .hero {
+        position: relative;
+        min-height: calc(100svh - 70px);
+        display: flex;
+        align-items: center;
+        padding: clamp(44px, 7vh, 88px) 0;
+        background:
+          radial-gradient(62% 55% at 74% 48%, rgba(0, 102, 255, 0.065) 0%, rgba(0, 102, 255, 0) 70%),
+          linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        overflow: hidden;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        align-items: center;
+        gap: clamp(36px, 5vw, 84px);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        background: var(--bg-soft);
         border: 1px solid var(--line);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--ink-sub);
+        letter-spacing: 0.01em;
+        margin-bottom: 22px;
       }
-      @media (max-width: 820px) {
-        .hero { grid-template-columns: 1fr; padding: 30px 24px; text-align: center; }
-        .actions { justify-content: center; }
-        .hero-note { justify-content: center; }
+
+      .eyebrow-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #16a34a;
       }
-      h1 {
-        margin: 0 0 14px;
-        font-size: clamp(30px, 4.2vw, 44px);
-        line-height: 1.08;
-        letter-spacing: -1.1px;
+
+      .hero h1 {
+        margin: 0 0 18px;
+        font-family: var(--font-display);
+        font-size: clamp(40px, 5.4vw, 70px);
+        line-height: 1.03;
+        letter-spacing: -0.04em;
         font-weight: 800;
+        color: var(--ink);
       }
-      .lead {
-        margin: 0 0 28px;
-        font-size: 16px;
-        line-height: 1.55;
-        color: var(--sub);
+
+      .hero-lead {
+        margin: 0 0 34px;
+        max-width: 520px;
+        font-size: clamp(16px, 1.35vw, 18.5px);
+        line-height: 1.62;
+        color: var(--ink-sub);
+        font-weight: 400;
       }
-      .actions {
+
+      .hero-actions {
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
         align-items: center;
       }
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        border: none;
-        border-radius: 999px;
-        padding: 13px 24px;
-        font-size: 15px;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-        transition: transform 140ms ease, background 140ms ease, box-shadow 140ms ease;
-      }
-      .btn-primary {
-        background: var(--blue);
-        color: #fff;
-        box-shadow: 0 10px 24px rgba(0, 115, 255, 0.28);
-      }
-      .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); }
-      .btn-secondary {
-        background: #f1f5f9;
-        color: var(--text);
-      }
-      .btn-secondary:hover { background: #e2e8f0; transform: translateY(-1px); }
-      .hero-note {
+
+      .hero-meta {
+        margin-top: 22px;
         display: flex;
         flex-wrap: wrap;
-        gap: 14px;
-        margin-top: 18px;
-        font-size: 12.5px;
-        color: var(--muted);
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--ink-muted);
       }
-      .hero-visual {
+
+      .hero-meta span.sep {
+        color: #cbd5e1;
+      }
+
+      .hero-stage {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .hero-stage::before {
+        content: '';
+        position: absolute;
+        width: min(460px, 85%);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(226, 232, 240, 0.38) 65%, transparent 100%);
+        border: 1px solid rgba(15, 23, 42, 0.045);
+      }
+
+      .hero-img {
+        position: relative;
+        z-index: 1;
+        width: min(460px, 92%);
+        height: auto;
+        mix-blend-mode: multiply;
+        filter: drop-shadow(0 30px 44px rgba(15, 23, 42, 0.14));
+        animation: gentleFloat 6.5s ease-in-out infinite;
+      }
+
+      @keyframes gentleFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-9px); }
+      }
+
+      @media (max-width: 920px) {
+        .hero {
+          min-height: auto;
+          padding: 48px 0 56px;
+        }
+        .hero-grid {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+        .hero-lead {
+          margin-left: auto;
+          margin-right: auto;
+        }
+        .hero-actions,
+        .hero-meta {
+          justify-content: center;
+        }
+        .hero-stage {
+          order: -1;
+          padding: 8px;
+        }
+        .hero-img {
+          width: min(320px, 82%);
+        }
+      }
+
+      /* ================= SECTION HEADER ================= */
+      .section {
+        padding: clamp(68px, 9vw, 118px) 0;
+      }
+
+      .section-soft {
+        background: var(--bg-soft);
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .section-head {
+        max-width: 620px;
+        margin-bottom: clamp(36px, 4.5vw, 56px);
+      }
+
+      .section-kicker {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 12px;
+      }
+
+      .section-title {
+        margin: 0 0 14px;
+        font-family: var(--font-display);
+        font-size: clamp(30px, 3.6vw, 46px);
+        line-height: 1.09;
+        letter-spacing: -0.035em;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .section-desc {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.62;
+        color: var(--ink-sub);
+      }
+
+      /* ================= DESIGN SHOWCASE ================= */
+      .showcase-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .show-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 310px;
+        overflow: hidden;
+        transition: border-color 180ms ease, transform 200ms ease, box-shadow 200ms ease;
+      }
+
+      .show-card:hover {
+        border-color: var(--line-strong);
+        transform: translateY(-2px);
+        box-shadow: 0 20px 44px rgba(15, 23, 42, 0.06);
+      }
+
+      .show-card.span-7 {
+        grid-column: span 7;
+      }
+
+      .show-card.span-5 {
+        grid-column: span 5;
+      }
+
+      .show-card.span-6 {
+        grid-column: span 6;
+      }
+
+      .show-visual {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px 0 22px;
+        gap: 24px;
+      }
+
+      .show-visual img {
+        mix-blend-mode: multiply;
+        max-height: 200px;
+        width: auto;
+        filter: drop-shadow(0 18px 26px rgba(15, 23, 42, 0.1));
+      }
+
+      .show-visual.buds-pair img {
+        max-height: 170px;
+      }
+
+      .show-card-meta h3 {
+        margin: 0 0 6px;
+        font-family: var(--font-display);
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .show-card-meta p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--ink-sub);
+      }
+
+      @media (max-width: 900px) {
+        .show-card.span-7,
+        .show-card.span-5,
+        .show-card.span-6 {
+          grid-column: span 12;
+          min-height: 260px;
+        }
+      }
+
+      /* ================= FEATURES ================= */
+      .feat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .feat-card {
+        padding: 30px 28px;
+        border-radius: 22px;
+        background: #fff;
+        border: 1px solid var(--line);
+        transition: border-color 180ms ease, transform 180ms ease;
+      }
+
+      .feat-card:hover {
+        border-color: var(--line-strong);
+        transform: translateY(-2px);
+      }
+
+      .feat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
         display: grid;
         place-items: center;
-        padding: 12px 0;
-      }
-      .hero-visual img {
-        width: 100%;
-        max-width: 340px;
-        height: auto;
-        filter: drop-shadow(0 22px 30px rgba(15, 23, 42, 0.14));
-      }
-      .features {
-        margin-top: 26px;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-      }
-      @media (max-width: 820px) {
-        .features { grid-template-columns: 1fr; }
-      }
-      .feat {
-        background: var(--surface);
-        border-radius: 20px;
-        padding: 20px 22px;
+        background: var(--bg-soft);
+        color: var(--ink);
+        margin-bottom: 20px;
         border: 1px solid var(--line);
       }
-      .feat h3 {
-        margin: 0 0 6px;
-        font-size: 15.5px;
+
+      .feat-card h3 {
+        margin: 0 0 8px;
+        font-family: var(--font-display);
+        font-size: 17.5px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+
+      .feat-card p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.58;
+        color: var(--ink-sub);
+      }
+
+      @media (max-width: 920px) {
+        .feat-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        .feat-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ================= STEPS ================= */
+      .steps-strip {
+        margin-top: 64px;
+        padding-top: 44px;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px;
+      }
+
+      .step-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .step-num {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        background: rgba(0, 102, 255, 0.07);
+        padding: 5px 10px;
+        border-radius: 999px;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .step-item h4 {
+        margin: 0 0 4px;
+        font-family: var(--font-display);
+        font-size: 16px;
         font-weight: 700;
       }
-      .feat p {
+
+      .step-item p {
         margin: 0;
         font-size: 13.5px;
         line-height: 1.5;
-        color: var(--sub);
+        color: var(--ink-muted);
       }
-      .steps-card {
-        margin-top: 22px;
-        background: var(--surface);
-        border-radius: 20px;
-        padding: 22px 26px;
-        border: 1px solid var(--line);
-        font-size: 14px;
-        color: var(--sub);
+
+      @media (max-width: 780px) {
+        .steps-strip {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ================= BUY ME A COFFEE (UPI) ================= */
+      .coffee-section {
+        background: var(--bg-coffee);
+        border-top: 1px solid rgba(180, 83, 9, 0.1);
+        border-bottom: 1px solid rgba(180, 83, 9, 0.1);
+      }
+
+      .coffee-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        align-items: center;
+        gap: clamp(40px, 6vw, 96px);
+      }
+
+      .coffee-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        background: var(--coffee-soft);
+        color: var(--coffee);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 18px;
+      }
+
+      .coffee-copy h2 {
+        margin: 0 0 14px;
+        font-family: var(--font-display);
+        font-size: clamp(30px, 3.6vw, 44px);
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .coffee-copy p {
+        margin: 0 0 26px;
+        max-width: 470px;
+        font-size: 16px;
         line-height: 1.65;
+        color: var(--ink-sub);
       }
-      .steps-card strong { color: var(--text); }
-      .steps-card ol { margin: 8px 0 0; padding-left: 20px; }
-      footer {
-        margin-top: 28px;
+
+      .upi-apps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 24px;
+      }
+
+      .upi-chip {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-sub);
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        padding: 6px 12px;
+        border-radius: 999px;
+      }
+
+      .qr-stage {
+        display: flex;
+        justify-content: center;
+      }
+
+      .qr-frame {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+        background: #ffffff;
+        border-radius: 28px;
+        padding: 26px 26px 22px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow:
+          0 28px 60px rgba(15, 23, 42, 0.08),
+          0 4px 14px rgba(180, 83, 9, 0.06);
         text-align: center;
+      }
+
+      .qr-frame-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .qr-frame-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .qr-frame-brand img {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+      }
+
+      .qr-frame-tag {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: var(--coffee);
+        background: var(--coffee-soft);
+        padding: 4px 8px;
+        border-radius: 6px;
+      }
+
+      .qr-well {
+        position: relative;
+        padding: 18px;
+        border-radius: 20px;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        display: grid;
+        place-items: center;
+      }
+
+      /* Classic scanner corner brackets */
+      .qr-corner {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 2.5px solid var(--accent);
+        pointer-events: none;
+      }
+
+      .qr-corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; border-radius: 6px 0 0 0; }
+      .qr-corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; border-radius: 0 6px 0 0; }
+      .qr-corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; border-radius: 0 0 0 6px; }
+      .qr-corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; border-radius: 0 0 6px 0; }
+
+      .qr-well img {
+        width: 100%;
+        max-width: 224px;
+        aspect-ratio: 1;
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .qr-caption {
+        margin: 14px 0 12px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        letter-spacing: 0.02em;
+      }
+
+      .upi-id-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 10px 10px 14px;
+        border-radius: 12px;
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+      }
+
+      .upi-id-text {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--ink);
+        user-select: all;
+      }
+
+      .copy-upi-btn {
+        border: none;
+        background: var(--ink);
+        color: #fff;
+        font-family: var(--font-body);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 140ms ease;
+        flex-shrink: 0;
+      }
+
+      .copy-upi-btn:hover {
+        background: #1e293b;
+      }
+
+      .copy-upi-btn.copied {
+        background: #15803d;
+      }
+
+      @media (max-width: 880px) {
+        .coffee-grid {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+        .coffee-copy p {
+          margin-left: auto;
+          margin-right: auto;
+        }
+        .upi-apps {
+          justify-content: center;
+        }
+      }
+
+      /* ================= FOOTER & ABOUT US ================= */
+      footer {
+        background: var(--bg-footer);
+        color: #cbd5e1;
+        padding: 72px 0 36px;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.7fr);
+        gap: 48px;
+        padding-bottom: 48px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      }
+
+      .footer-brand .wm-my { color: #94a3b8; }
+      .footer-brand .wm-buds { color: #ffffff; }
+
+      .about-heading {
+        margin: 22px 0 8px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+
+      .about-text {
+        margin: 0;
+        max-width: 440px;
+        font-size: 14px;
+        line-height: 1.68;
+        color: #94a3b8;
+      }
+
+      .footer-col h4 {
+        margin: 0 0 16px;
+        font-family: var(--font-display);
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.01em;
+      }
+
+      .footer-col ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        font-size: 14px;
+        color: #94a3b8;
+      }
+
+      .footer-col a {
+        transition: color 140ms ease;
+      }
+
+      .footer-col a:hover {
+        color: #ffffff;
+      }
+
+      .footer-bottom {
+        padding-top: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
         font-size: 12.5px;
-        color: var(--muted);
+        color: #64748b;
+      }
+
+      .footer-ver {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: #94a3b8;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      @media (max-width: 820px) {
+        .footer-grid {
+          grid-template-columns: 1fr;
+          gap: 36px;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <header>
-        <a class="brand" href="./">
-          <img src="./assets/mybuds2-logo.png?v=64" alt="MyBuds2" />
-          <span class="wordmark"><span class="wm-my">My</span><span class="wm-buds">Buds</span><span class="wm-2">2</span></span>
+    <!-- ================= TOP NAV ================= -->
+    <header class="site-nav">
+      <div class="container nav-inner">
+        <a class="brand" href="#top">
+          <img src="./assets/mybuds2-logo.png?v=73" alt="MyBuds2" />
+          <span class="wordmark">
+            <span class="wm-my">My</span><span class="wm-buds">Buds</span><span class="wm-2">2</span>
+          </span>
         </a>
-        <span class="version-pill">v1.0.72 · Windows x64</span>
-      </header>
 
-      <main class="hero">
-        <div>
-          <h1>Your Nord Buds 2,<br />right on Windows.</h1>
-          <p class="lead">
-            Live battery &amp; case status, Noise Control, Sound Master EQ, BassWave™ (−5 to +5),
-            6-band Custom1 curve, real Earbud touch controls, and Game Mode — directly over Bluetooth.
-          </p>
-          <div class="actions">
-            <a class="btn btn-primary" href="./downloads/MyBuds2-Setup.exe" download>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-              Install for Windows
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#design">Design</a>
+          <a href="#features">Features</a>
+          <a href="#coffee">Support</a>
+          <a href="#about">About Us</a>
+        </nav>
+
+        <a class="nav-cta" href="./downloads/MyBuds2-Setup.exe" download>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+          Download
+        </a>
+      </div>
+    </header>
+
+    <!-- ================= FULL-SCREEN HERO ================= -->
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span>v1.0.73 · Windows 10 &amp; 11</span>
+            </div>
+            <h1>Nord Buds 2,<br />tailored for Windows.</h1>
+            <p class="hero-lead">
+              A refined, offline desktop companion built for speed and simplicity. Control noise cancellation, tune Sound Master EQ, customize touch gestures, and monitor live battery directly over Bluetooth.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="./downloads/MyBuds2-Setup.exe" download>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+                Download for Windows
+              </a>
+              <a class="btn btn-outline" href="./app.html">Preview UI</a>
+            </div>
+            <div class="hero-meta">
+              <span>MyBuds2-Setup.exe</span>
+              <span class="sep">·</span>
+              <span>3.6 MB</span>
+              <span class="sep">·</span>
+              <span>100% Offline</span>
+            </div>
+          </div>
+
+          <div class="hero-stage">
+            <img
+              class="hero-img"
+              src="./assets/nord-buds-2-case-white-open.png"
+              alt="OnePlus Nord Buds 2 Lightning White open charging case"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HARDWARE & DESIGN SHOWCASE ================= -->
+      <section id="design" class="section section-soft">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-kicker">Craft &amp; Design</div>
+            <h2 class="section-title">Designed around the hardware you wear.</h2>
+            <p class="section-desc">
+              Clean typography, true-to-life Lightning White visuals, and instant feedback that mirrors your earbuds and charging case.
+            </p>
+          </div>
+
+          <div class="showcase-grid">
+            <article class="show-card span-7">
+              <div class="show-visual">
+                <img src="./assets/nord-buds-2-case-white-open.png" alt="Open charging case with both earbuds" />
+              </div>
+              <div class="show-card-meta">
+                <h3>Real-Time Case State</h3>
+                <p>See which earbud is seated inside the case or in your ear at a single glance.</p>
+              </div>
+            </article>
+
+            <article class="show-card span-5">
+              <div class="show-visual">
+                <img src="./assets/nord-buds-2-case-white-closed.png" alt="Closed charging case" />
+              </div>
+              <div class="show-card-meta">
+                <h3>Live Status Indicator</h3>
+                <p>Mirroring LED feedback shows instant connection state without clutter.</p>
+              </div>
+            </article>
+
+            <article class="show-card span-6">
+              <div class="show-visual buds-pair">
+                <img src="./assets/nord-buds-2-bud-left-real.png" alt="Left earbud" />
+                <img src="./assets/nord-buds-2-bud-right-real.png" alt="Right earbud" />
+              </div>
+              <div class="show-card-meta">
+                <h3>Individual Earbud Precision</h3>
+                <p>Separate Left and Right battery readings, charging badges, and touch assignments.</p>
+              </div>
+            </article>
+
+            <article class="show-card span-6">
+              <div class="show-visual">
+                <img src="./assets/nord-buds-2-case-gray.jpg" alt="Thunder Gray finish" style="border-radius: 14px;" />
+                <img src="./assets/nord-buds-2-case-white.jpg" alt="Lightning White finish" style="border-radius: 14px;" />
+              </div>
+              <div class="show-card-meta">
+                <h3>Built for Windows Desktop</h3>
+                <p>Automatic window scaling from compact view to full screen with zero scrollbars.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FEATURES ================= -->
+      <section id="features" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-kicker">Features</div>
+            <h2 class="section-title">Everything essential. Nothing extra.</h2>
+            <p class="section-desc">
+              Direct Classic Bluetooth RFCOMM communication brings full hardware controls to your PC.
+            </p>
+          </div>
+
+          <div class="feat-grid">
+            <article class="feat-card">
+              <div class="feat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="16" height="10" rx="2.5" />
+                  <path d="M22 11v2" />
+                  <path d="M6 12h4" />
+                </svg>
+              </div>
+              <h3>Live Battery Telemetry</h3>
+              <p>Real-time Left, Right, and Case percentages with instant charging indicators and automatic cleanup on disconnect.</p>
+            </article>
+
+            <article class="feat-card">
+              <div class="feat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3a9 9 0 1 0 9 9" />
+                  <path d="M12 7a5 5 0 0 0 0 10" />
+                  <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                </svg>
+              </div>
+              <h3>Noise Control</h3>
+              <p>Switch cleanly between Active Noise Cancellation, Transparency, and Off right from your desktop.</p>
+            </article>
+
+            <article class="feat-card">
+              <div class="feat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                  <path d="M4 20v-6M4 10V4M12 20v-9M12 7V4M20 20v-4M20 12V4M2 14h4M10 11h4M18 16h4" />
+                </svg>
+              </div>
+              <h3>Sound Master EQ &amp; BassWave™</h3>
+              <p>Choose Balanced, Bold, Clear Vocals, or Bass — and fine-tune BassWave™ from −5 to +5.</p>
+            </article>
+
+            <article class="feat-card">
+              <div class="feat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 16c3-6 6 2 9-4s6 2 9-4" />
+                  <path d="M3 20h18" />
+                </svg>
+              </div>
+              <h3>6-Band Custom Equalizer</h3>
+              <p>Sculpt your own Custom1 sound curve with smooth interactive drag nodes synced directly to your buds.</p>
+            </article>
+
+            <article class="feat-card">
+              <div class="feat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 11V6a1.5 1.5 0 0 1 3 0v6" />
+                  <path d="M15 10.5a1.4 1.4 0 0 1 2.8 0V14" />
+                  <path d="M17.8 11.5a1.3 1.3 0 0 1 2.5 0V15a6 6 0 0 1-6 6h-2.1a5.5 5.5 0 0 1-4.1-1.8l-2.4-2.8a1.4 1.4 0 0 1 2-1.9L10 16v-5a1.5 1.5 0 0 1 2 0" />
+                </svg>
+              </div>
+              <h3>Earbud Touch Controls</h3>
+              <p>Two-way sync for single, double, triple tap, and touch-and-hold noise control cycle settings.</p>
+            </article>
+
+            <article class="feat-card">
+              <div class="feat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+              </div>
+              <h3>Game Mode &amp; Auto-Updates</h3>
+              <p>Low-latency gaming toggle paired with native Windows notifications whenever a new release ships.</p>
+            </article>
+          </div>
+
+          <div class="steps-strip">
+            <div class="step-item">
+              <span class="step-num">01</span>
+              <div>
+                <h4>Download</h4>
+                <p>Grab the lightweight Windows installer directly from this page.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">02</span>
+              <div>
+                <h4>Install</h4>
+                <p>Double-click the setup file and add a shortcut to your desktop.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">03</span>
+              <div>
+                <h4>Connect</h4>
+                <p>Open the case lid and launch MyBuds2 — works completely offline.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BUY A CUP OF COFFEE (UPI) ================= -->
+      <section id="coffee" class="section coffee-section">
+        <div class="container coffee-grid">
+          <div class="coffee-copy">
+            <div class="coffee-badge">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                <line x1="6" y1="2" x2="6" y2="4" />
+                <line x1="10" y1="2" x2="10" y2="4" />
+                <line x1="14" y1="2" x2="14" y2="4" />
+              </svg>
+              Support Independent Work
+            </div>
+            <h2>Buy a Cup of Coffee</h2>
+            <p>
+              MyBuds2 is completely free, ad-free, and built independently. If it makes your everyday listening better, consider buying me a coffee to support future updates.
+            </p>
+            <div class="upi-apps" aria-label="Supported UPI apps">
+              <span class="upi-chip">Google Pay</span>
+              <span class="upi-chip">PhonePe</span>
+              <span class="upi-chip">Paytm</span>
+              <span class="upi-chip">Super.money</span>
+              <span class="upi-chip">BHIM</span>
+            </div>
+            <a class="btn btn-outline" href="upi://pay?pa=alla@superyes&pn=MyBuds2&cu=INR">
+              Open UPI App
             </a>
-            <a class="btn btn-secondary" href="./app.html">Preview UI</a>
           </div>
-          <div class="hero-note">
-            <span>Windows 10 / 11 Installer (~3.6 MB)</span>
-            <span>·</span>
-            <span>Desktop shortcut &amp; Start Menu</span>
-            <span>·</span>
-            <span>Auto-updates built in</span>
+
+          <div class="qr-stage">
+            <div class="qr-frame">
+              <div class="qr-frame-head">
+                <span class="qr-frame-brand">
+                  <img src="./assets/mybuds2-logo.png?v=73" alt="" />
+                  MyBuds2
+                </span>
+                <span class="qr-frame-tag">UPI · INR</span>
+              </div>
+
+              <div class="qr-well">
+                <span class="qr-corner tl" aria-hidden="true"></span>
+                <span class="qr-corner tr" aria-hidden="true"></span>
+                <span class="qr-corner bl" aria-hidden="true"></span>
+                <span class="qr-corner br" aria-hidden="true"></span>
+                <img src="./assets/upi-qr.svg" alt="UPI QR code for alla@superyes" />
+              </div>
+
+              <div class="qr-caption">Scan with any UPI app to support</div>
+
+              <div class="upi-id-row">
+                <span id="upiIdText" class="upi-id-text">alla@superyes</span>
+                <button id="copyUpiBtn" class="copy-upi-btn" type="button">Copy</button>
+              </div>
+            </div>
           </div>
-        </div>
-
-        <div class="hero-visual">
-          <img src="./assets/nord-buds-2-case-white-open.png" alt="OnePlus Nord Buds 2 Lightning White" />
-        </div>
-      </main>
-
-      <section class="features" aria-label="Features">
-        <div class="feat">
-          <h3>Live Hardware Sync</h3>
-          <p>Real Left, Right, and Case battery levels, open/closed case state, and live LED indicator.</p>
-        </div>
-        <div class="feat">
-          <h3>Audio &amp; Custom EQ</h3>
-          <p>Balanced, Bold, Clear Vocals, Bass, BassWave™ (−5 to +5), plus an interactive 6-band Custom1 equalizer.</p>
-        </div>
-        <div class="feat">
-          <h3>Touch &amp; Game Mode</h3>
-          <p>Two-way sync for single/double/triple tap, touch-and-hold ANC cycle, and low-latency Game Mode.</p>
         </div>
       </section>
+    </main>
 
-      <section class="steps-card">
-        <strong>Quick start (Windows PC):</strong>
-        <ol>
-          <li>Download and run <strong>MyBuds2-Setup.exe</strong> (checks .NET 8 &amp; WebView2 dependencies automatically).</li>
-          <li>Keep <strong>Create a desktop shortcut</strong> checked — MyBuds2 installs into your PC &amp; Start Menu cleanly.</li>
-          <li>Launch <strong>MyBuds2</strong> from your Desktop anytime — 100% offline, Bluetooth only, zero browser needed.</li>
-        </ol>
-        <p style="margin: 10px 0 0; font-size: 12.5px; color: #64748b;">
-          Preview UI shows the app layout in your browser. For live Bluetooth control, install <strong>MyBuds2-Setup.exe</strong> (requires .NET 8 Desktop Runtime).
-        </p>
-      </section>
+    <!-- ================= FOOTER WITH ABOUT US ================= -->
+    <footer id="about">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="#top">
+              <img src="./assets/mybuds2-logo.png?v=73" alt="MyBuds2" />
+              <span class="wordmark">
+                <span class="wm-my">My</span><span class="wm-buds">Buds</span><span class="wm-2">2</span>
+              </span>
+            </a>
+            <div class="about-heading">About Us</div>
+            <p class="about-text">
+              MyBuds2 is an independent desktop companion built specifically for OnePlus Nord Buds 2 on Windows. Created with a focus on clean visual craft, instant Bluetooth connectivity, and complete offline privacy — no accounts, no tracking, and no browser required.
+            </p>
+          </div>
 
-      <footer>MyBuds2 · Unofficial companion app for OnePlus Nord Buds 2</footer>
-    </div>
+          <div class="footer-col">
+            <h4>Product</h4>
+            <ul>
+              <li><a href="./downloads/MyBuds2-Setup.exe" download>Download Installer</a></li>
+              <li><a href="./app.html">Preview UI</a></li>
+              <li><a href="#design">Design</a></li>
+              <li><a href="#features">Features</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Connect</h4>
+            <ul>
+              <li><a href="#coffee">Buy a Coffee</a></li>
+              <li><a href="#about">About Us</a></li>
+              <li><a href="./downloads/version.json" target="_blank" rel="noopener">Version Info</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 MyBuds2 · Unofficial companion app for OnePlus Nord Buds 2.</span>
+          <span class="footer-ver">v1.0.73 · Windows x64</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const copyBtn = document.getElementById('copyUpiBtn');
+      const upiText = document.getElementById('upiIdText');
+      if (copyBtn && upiText) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(upiText.textContent.trim());
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents(upiText);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+          copyBtn.textContent = 'Copied ✓';
+          copyBtn.classList.add('copied');
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+            copyBtn.classList.remove('copied');
+          }, 1800);
+        });
+      }
+    </script>
   </body>
 </html>

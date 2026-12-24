@@ -1,5 +1,5 @@
 {
-  "version": "1.0.72",
+  "version": "1.0.73",
   "installerUrl": "https://mybuds2.netlify.app/downloads/MyBuds2-Setup.exe",
-  "notes": "Auto-closes stale RFCOMM sockets on disconnect for instant reconnect, clears battery immediately when offline, and adds native Windows update notifications."
+  "notes": "Smart auto-zoom for minimum and maximum window sizes with zero scrollbars, preserving the full desktop layout everywhere."
 }

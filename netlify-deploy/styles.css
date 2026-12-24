@@ -2433,6 +2433,11 @@ code {
 }
 
 @media (min-width: 820px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
   body.theme-onboarding {
     background: var(--bg);
   }
@@ -2441,6 +2446,7 @@ code {
     display: grid;
     grid-template-columns: 248px minmax(0, 1fr);
     min-height: 100dvh;
+    width: 100%;
     background: var(--bg);
   }
 
@@ -2750,6 +2756,15 @@ code {
     grid-template-columns: 1.25fr 0.95fr;
     align-items: start;
     gap: 20px;
+  }
+
+  .device-pc-grid > *,
+  .hero-panel {
+    min-width: 0;
+  }
+
+  .view#view-device {
+    overflow: hidden;
   }
 
   .hero-panel {

@@ -1926,7 +1926,7 @@ async function checkForAppUpdate(manual = false) {
       pendingUpdateInfo = null;
       sbUpdatesBtn?.classList.add('hidden');
       if (manual) {
-        showToast(data.offline ? 'Offline — working with Bluetooth only' : `Up to date (v${data.currentVersion || '1.0.72'})`);
+        showToast(data.offline ? 'Offline — working with Bluetooth only' : `Up to date (v${data.currentVersion || '1.0.73'})`);
       }
     }
   } catch {
