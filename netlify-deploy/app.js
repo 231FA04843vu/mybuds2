@@ -876,36 +876,54 @@ function renderScanDevices() {
   lastScanRenderKey = key;
 
   if (els.scanSubLabel) {
-    els.scanSubLabel.textContent = list.length > 0
-      ? 'Your OnePlus Buds'
-      : br.scanning
-        ? 'Looking for OnePlus Buds nearby...'
-        : 'Waiting for your buds';
+    els.scanSubLabel.textContent = list.length > 0 ? 'Connected' : '';
+    els.scanSubLabel.classList.toggle('hidden', list.length === 0);
   }
 
   if (list.length === 0) {
     els.scanDeviceList.innerHTML = `
-      <div class="hm-card lid-empty-card">
-        <div class="lid-anim-stage" aria-hidden="true">
-          <img class="lid-img lid-img-closed" src="./assets/nord-buds-2-case-white-closed.png" alt="" />
-          <img class="lid-img lid-img-open" src="./assets/nord-buds-2-case-white-open.png" alt="" />
-          <span class="lid-pairing-led"></span>
-          <span class="lid-lift-arrow">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 19V5" />
-              <polyline points="6 11 12 5 18 11" />
-            </svg>
-          </span>
+      <div class="hm-card pair-empty-card">
+        <div class="pair-stage" aria-hidden="true">
+          <div class="pair-stage-glow"></div>
+          <div class="pair-case-wrap">
+            <img class="lid-img lid-img-closed" src="./assets/nord-buds-2-case-white-closed.png" alt="" />
+            <img class="lid-img lid-img-open" src="./assets/nord-buds-2-case-white-open.png" alt="" />
+          </div>
+          <div class="pair-case-shadow"></div>
+          <span class="pair-stage-caption">Open lid to connect</span>
         </div>
-        <h3 class="lid-empty-title">${br.scanning ? 'Searching for OnePlus Buds...' : 'No buds found'}</h3>
-        <p class="lid-empty-sub">Please open the charging case lid and keep the buds close to your PC.</p>
-        <div class="lid-reset-note">
-          <span class="lid-reset-badge">First time pairing?</span>
-          <span>Press and hold the <strong>reset button on the back</strong> of the case until the light blinks white.</span>
+
+        <div class="pair-content">
+          <div class="pair-eyebrow">
+            <span class="pair-eyebrow-dot ${br.scanning ? 'is-pulse' : ''}"></span>
+            <span>${br.scanning ? 'Searching nearby' : 'Not detected'}</span>
+          </div>
+          <h3 class="pair-title">${br.scanning ? 'Looking for OnePlus Buds…' : 'No buds found'}</h3>
+          <p class="pair-subtitle">Keep your OnePlus Nord Buds 2 close to this PC and make sure they are in range.</p>
+
+          <ol class="pair-steps">
+            <li>
+              <span class="pair-step-num">1</span>
+              <div class="pair-step-body">
+                <strong>Open the charging case lid</strong>
+                <span>Leave both earbuds inside the case.</span>
+              </div>
+            </li>
+            <li>
+              <span class="pair-step-num">2</span>
+              <div class="pair-step-body">
+                <strong>First time pairing?</strong>
+                <span>Hold the reset button on the back for 2s until the light blinks white.</span>
+              </div>
+            </li>
+          </ol>
+
+          <div class="pair-actions">
+            <button id="emptyRescanBtn" class="btn-pill btn-blue pair-scan-btn" type="button" ${br.scanning ? 'disabled' : ''}>
+              ${br.scanning ? 'Scanning…' : 'Scan again'}
+            </button>
+          </div>
         </div>
-        <button id="emptyRescanBtn" class="btn-pill btn-blue btn-sm lid-rescan-btn" type="button" ${br.scanning ? 'disabled' : ''}>
-          ${br.scanning ? 'Scanning...' : 'Scan again'}
-        </button>
       </div>`;
     document.getElementById('emptyRescanBtn')?.addEventListener('click', () => runBluetoothScan());
     return;

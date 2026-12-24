@@ -1,5 +1,5 @@
 {
-  "version": "1.0.67",
+  "version": "1.0.68",
   "installerUrl": "https://mybuds2.netlify.app/downloads/MyBuds2-Setup.exe",
-  "notes": "Cleaner Connected status (removed Windows text), Disconnect button when connected, and fixed PC Bluetooth toggle switch."
+  "notes": "Redesigned No Buds Found pairing card into a clean studio split layout with animated case stage and numbered steps."
 }
