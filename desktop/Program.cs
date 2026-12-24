@@ -756,7 +756,7 @@ sealed class MyBudsMainForm : Form
             double logicalH = _webView.ClientSize.Height / dpiScale;
 
             // Keep the exact same desktop layout across min & max window sizes with zero scrollbars
-            const double DesignWidth = 1220.0;
+            const double DesignWidth = 1260.0;
             const double DesignHeight = 700.0;
             double zoom = Math.Clamp(Math.Min(logicalW / DesignWidth, logicalH / DesignHeight), 0.55, 1.12);
 

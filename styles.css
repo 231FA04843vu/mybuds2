@@ -2713,7 +2713,7 @@ code {
   }
 
   .app-shell {
-    max-width: 1060px;
+    max-width: 1120px;
     width: 100%;
     padding: 0;
     margin: 0 auto;
@@ -2753,7 +2753,7 @@ code {
 
   .device-pc-grid {
     display: grid;
-    grid-template-columns: 1.25fr 0.95fr;
+    grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.88fr);
     align-items: start;
     gap: 20px;
   }
@@ -2768,34 +2768,45 @@ code {
   }
 
   .hero-panel {
-    padding: 36px 26px 28px;
+    padding: 36px 24px 28px;
   }
 
   .status-cards-grid.liquid-grid {
-    gap: 12px;
-    padding: 12px 6px 8px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 4px 8px;
+    align-items: end;
+  }
+
+  .liquid-slot,
+  .liquid-slot.charging,
+  .liquid-slot.in-case {
+    min-width: 0;
+    padding: 8px 2px 4px;
   }
 
   .real-bud-fig {
-    height: 142px;
+    width: min(100%, 108px);
+    height: auto;
     aspect-ratio: 132 / 175;
-    width: auto;
+    max-width: 100%;
   }
 
   .bud-disc-badge {
-    width: 30px;
-    height: 30px;
-    font-size: 13px;
+    width: 28px;
+    height: 28px;
+    font-size: 12.5px;
   }
 
   .thunder-overlay.bud-thunder svg {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
   }
 
   .case-photo-fig {
-    height: 168px;
-    width: 224px;
+    width: min(100%, 212px);
+    height: auto;
+    aspect-ratio: 420 / 290;
     max-width: 100%;
   }
 
